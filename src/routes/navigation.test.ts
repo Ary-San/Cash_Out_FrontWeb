@@ -22,6 +22,7 @@ describe('navegacion por rol', () => {
       '/movimientos',
       '/metas',
       '/proyeccion',
+      '/asistente',
       '/portafolio',
       '/portafolio/mercado',
       '/portafolio/noticias',
@@ -30,9 +31,13 @@ describe('navegacion por rol', () => {
     expect(homePathFor(user)).toBe('/resumen')
   })
 
-  it('un invitado ve las secciones de un estudiante (solo para mirar)', () => {
+  it('un invitado ve las secciones de un estudiante (solo para mirar), menos el asistente: preguntar es escribir', () => {
     const guest = account(['GUEST'])
-    expect(navItemsFor(guest).map((item) => item.to)).toEqual(navItemsFor(account(['USER'])).map((item) => item.to))
+    expect(navItemsFor(guest).map((item) => item.to)).toEqual(
+      navItemsFor(account(['USER']))
+        .map((item) => item.to)
+        .filter((to) => to !== '/asistente'),
+    )
     expect(homePathFor(guest)).toBe('/resumen')
   })
 

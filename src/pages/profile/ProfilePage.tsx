@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { AutoRegisterSection } from '@/components/profile/AutoRegisterSection'
 import { DeactivateAccount } from '@/components/profile/DeactivateAccount'
 import { GmailSection } from '@/components/profile/GmailSection'
+import { WhatsAppSection } from '@/components/profile/WhatsAppSection'
 import { GoogleOnlySecurity } from '@/components/profile/GoogleOnlySecurity'
 import { PasswordForm } from '@/components/profile/PasswordForm'
 import { ProfileForm } from '@/components/profile/ProfileForm'
@@ -20,6 +21,7 @@ export default function ProfilePage() {
       {user.roles.includes('USER') && (
         <>
           <GmailSection />
+          <WhatsAppSection />
           <AutoRegisterSection />
         </>
       )}

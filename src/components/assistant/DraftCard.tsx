@@ -90,7 +90,9 @@ export function DraftCard({ draft, form, onChange, onSave, onDiscard, saving, er
             {draft.category &&
               (draft.source === 'USER_RULE'
                 ? ' · según lo que corregiste antes'
-                : unsure
+                : draft.source === 'CLAUDE'
+                  ? ' · sugerida por IA: revísala'
+                  : unsure
                   ? ' · no estamos seguros: revisa'
                   : ' · sugerida')}
           </legend>

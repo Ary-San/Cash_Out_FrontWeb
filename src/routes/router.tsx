@@ -97,6 +97,11 @@ export const routes: RouteObject[] = [
                 lazy: page(() => import('@/pages/projections/ProjectionPage')),
               },
               {
+                path: 'asistente',
+                handle: { crumb: 'Asistente', title: 'Pregúntale a Cash-Out' } satisfies RouteHandle,
+                lazy: page(() => import('@/pages/assistant/AssistantPage')),
+              },
+              {
                 path: 'perfil',
                 handle: { crumb: 'Mi perfil', title: 'Mi perfil' } satisfies RouteHandle,
                 lazy: page(() => import('@/pages/profile/ProfilePage')),

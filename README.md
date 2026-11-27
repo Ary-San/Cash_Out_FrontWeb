@@ -12,12 +12,13 @@ Plataforma de finanzas personales para jóvenes: registra lo que entra y sale (e
 | Portada | Seda animada en WebGL, propuesta de valor, preguntas frecuentes, política de privacidad |
 | Cuenta | Registro, login, verificación de correo, "Continuar con Google" |
 | Resumen | Disponible, fichas, gastos del mes por categoría, metas y últimos movimientos |
-| Movimientos | Todos, gastos e ingresos con **paginación del backend**, búsqueda, filtros y orden en la URL; detalle y edición; registro con una frase |
+| Movimientos | Todos, gastos e ingresos con **paginación del backend**, búsqueda, filtros y orden en la URL; detalle y edición; registro con una frase (la lee **Claude Haiku**, que también sugiere la categoría). Cada movimiento anotado gana fichas |
 | Metas | Crear, aportar, pronóstico y detalle por meta |
 | Proyección | Interés simple vs compuesto, tasas de referencia, escenarios guardados y comparación con una meta |
+| Asistente | **Pregúntale a Cash-Out**: un chat con **Claude Sonnet** que responde con tus datos (gastos, meses, metas, portafolio) y arma gráficos de barras, líneas o torta. Solo lee: no puede registrar ni borrar nada |
 | Portafolio | Mercado, activo con gráfico, órdenes con fichas, noticias y favoritos |
-| Minijuegos | ¿Sube o baja?, Arma tu portafolio y la carrera, con salas en vivo (SSE) y pantalla para proyectar |
-| Perfil | Datos, foto, contraseña, tema, correos del banco (Gmail) y token del atajo de iPhone |
+| Minijuegos | ¿Sube o baja?, Arma tu portafolio y la carrera, con salas en vivo (SSE) y pantalla para proyectar; el podio de las salas gana fichas |
+| Perfil | Datos, foto, contraseña, tema, correos del banco (Gmail), **WhatsApp** (vincular el número para anotar gastos por chat) y token del atajo de iPhone |
 | Admin | Usuarios, activos, minijuegos y casos de ¿Sube o baja? (solo rol ADMIN) |
 
 ## Tecnologías
@@ -30,7 +31,9 @@ Plataforma de finanzas personales para jóvenes: registra lo que entra y sale (e
 - **axios** con cliente central: `baseURL`, interceptores de autenticación, renovación del token y errores globales, cancelación con `AbortController`
 - **react-hook-form** + **zod**: validación en tiempo real con las reglas del backend; botones deshabilitados durante el envío
 - **Context + hooks propios:** `useAuth`, `useApiQuery`, `useListParams`, `useLiveRoom`, `useLivePrices`, `useTheme`, `useDebouncedValue`…
-- **Pruebas:** Vitest + Testing Library (jsdom), con 68 archivos de prueba
+- **IA (en el backend):** las frases las lee **Claude Haiku 5.5** y el asistente usa **Claude Sonnet 5.5**; la web solo habla con la API de Cash-Out, nunca con Anthropic
+- **WhatsApp:** Twilio en el backend; la web muestra el código para vincular y abre el chat con links `wa.me`
+- **Pruebas:** Vitest + Testing Library (jsdom), con 70 archivos de prueba
 
 ## Arquitectura
 
@@ -52,7 +55,8 @@ src/
 - El access token vive en memoria; el **refresh token va en una cookie HttpOnly, Secure y SameSite=Strict**. Por eso la API se sirve en el mismo dominio (proxy `/api` de Vercel en producción y de Vite en local).
 - `vercel.json` agrega **CSP**, **HSTS**, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`.
 - Manejo diferenciado de 400, 401, 403, 404, 409, 429 y 5xx, error boundaries y reintento en errores recuperables.
-- Sin secretos en el frontend: las variables `VITE_` son públicas.
+- Sin secretos en el frontend: las variables `VITE_` son públicas. Las claves de Claude y de Twilio viven solo en el backend.
+- El asistente no guarda conversaciones: el chat vive en la página y el backend solo lee los datos de quien pregunta.
 
 ## Correr en local
 
