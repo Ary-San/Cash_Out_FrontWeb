@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink, MessageCircle, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTwoFactorPrompt } from '@/components/auth/TwoFactorPrompt'
 import { toApiError, userMessage } from '@/api/errors'
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,7 @@ const POLL_MS = 4000
  * numero es suyo.
  */
 export function WhatsAppSection() {
+  const { ask: askCode, dialog: codeDialog } = useTwoFactorPrompt()
   const status = useApiQuery(['whatsapp'], (signal) => whatsappService.status(signal))
   const [fresh, setFresh] = useState<WhatsAppStatus | null>(null)
   const [busy, setBusy] = useState(false)
@@ -52,9 +54,12 @@ export function WhatsAppSection() {
   }, [announced])
 
   const link = async () => {
+    // Un numero vinculado sobrevive a cerrar las sesiones: con 2FA, pide el codigo.
+    const code = await askCode('vincular tu WhatsApp')
+    if (code === null) return
     setBusy(true)
     try {
-      setFresh(await whatsappService.link())
+      setFresh(await whatsappService.link(code))
       setAnnounced(false)
       setNow(Date.now())
       reload()
@@ -163,6 +168,7 @@ export function WhatsAppSection() {
         confirmLabel="Desvincular"
         onConfirm={() => void unlink()}
       />
+      {codeDialog}
     </SettingsSection>
   )
 }

@@ -10,6 +10,7 @@ vi.mock('@/services/detectedService', () => ({
   detectedService: {
     gmailStatus: vi.fn(),
     gmailConnectUrl: vi.fn(),
+    confirmGmail: vi.fn(),
     disconnectGmail: vi.fn(),
     scanGmailMonth: vi.fn(),
   },
@@ -54,6 +55,33 @@ describe('GmailSection', () => {
     )
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(screen.getByTestId('search')).toHaveTextContent('')
+  })
+
+  it('con el ticket de la vuelta de Google cierra la conexion y sigue con la pregunta por el mes', async () => {
+    const connected = {
+      available: true,
+      connected: true,
+      email: 'ana@gmail.com',
+      status: 'ACTIVE' as const,
+      lastCheckedAt: null,
+    }
+    vi.mocked(detectedService.confirmGmail).mockResolvedValue(connected)
+    renderAt('/perfil?gmail=confirmar&ticket=T1')
+
+    await waitFor(() => expect(detectedService.confirmGmail).toHaveBeenCalledWith('T1'))
+    await screen.findByRole('alertdialog', { name: '¿Traemos tus movimientos de este mes?' })
+    expect(screen.getByTestId('search')).toHaveTextContent('?gmail=conectado')
+    // El ticket sirve una vez: no se vuelve a gastar en otro render.
+    expect(detectedService.confirmGmail).toHaveBeenCalledTimes(1)
+  })
+
+  it('si el ticket ya no vale, lo dice y limpia la direccion', async () => {
+    vi.mocked(detectedService.confirmGmail).mockRejectedValue(new Error('vencio'))
+    renderAt('/perfil?gmail=confirmar&ticket=T1')
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent(''))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('"Solo desde ahora" cierra la pregunta sin leer nada', async () => {

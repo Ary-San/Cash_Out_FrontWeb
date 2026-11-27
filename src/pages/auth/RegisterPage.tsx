@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, TriangleAlert } from 'lucide-react'
@@ -25,7 +25,7 @@ import { AUTH_FORM_ENTER, AUTH_INPUT, AuthHeading } from './AuthGlassFrame'
 const FIELDS = ['name', 'email', 'password', 'birthDate'] as const
 
 export default function RegisterPage() {
-  const { register: registerAccount } = useAuth()
+  const { register: registerAccount, twoFactorChallenge } = useAuth()
   const { resolvedTheme } = useTheme()
   const [formError, setFormError] = useState<string | null>(null)
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
@@ -57,6 +57,9 @@ export default function RegisterPage() {
       }
     }
   }
+
+  // Entro con Google a una cuenta con verificacion en dos pasos: el codigo se pide en el login.
+  if (twoFactorChallenge) return <Navigate to="/login" replace />
 
   // -mt-14 mete las particulas bajo la barra de vidrio de PublicLayout.
   return (

@@ -26,6 +26,8 @@ interface ConfirmDialogProps {
   confirmDisabled?: boolean
   /** Texto del boton que cierra sin confirmar. */
   cancelLabel?: string
+  /** Sin boton de confirmar: la accion se dispara desde children (por ejemplo, el boton de Google). */
+  confirmHidden?: boolean
   /** 'default' para una pregunta que no borra nada. */
   tone?: 'destructive' | 'default'
 }
@@ -43,6 +45,7 @@ export function ConfirmDialog({
   children,
   confirmDisabled = false,
   cancelLabel = 'Cancelar',
+  confirmHidden = false,
   tone = 'destructive',
 }: ConfirmDialogProps) {
   return (
@@ -55,18 +58,20 @@ export function ConfirmDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
-          <AlertDialogAction
-            variant={tone}
-            disabled={pending || confirmDisabled}
-            onClick={(event) => {
-              // Radix cierra el dialogo al hacer clic; se cierra recien cuando la accion termina bien.
-              event.preventDefault()
-              onConfirm()
-            }}
-          >
-            {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
-            {pending ? pendingLabel : confirmLabel}
-          </AlertDialogAction>
+          {!confirmHidden && (
+            <AlertDialogAction
+              variant={tone}
+              disabled={pending || confirmDisabled}
+              onClick={(event) => {
+                // Radix cierra el dialogo al hacer clic; se cierra recien cuando la accion termina bien.
+                event.preventDefault()
+                onConfirm()
+              }}
+            >
+              {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {pending ? pendingLabel : confirmLabel}
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

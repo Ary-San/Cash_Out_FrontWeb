@@ -1,5 +1,5 @@
 import { http } from '@/api/client'
-import type { ChangePasswordRequest, Role, UpdateUserRequest, User, UserStatus } from '@/types/auth'
+import type { ChangePasswordRequest, DeleteAccountRequest, Role, UpdateUserRequest, User, UserStatus } from '@/types/auth'
 
 export const userService = {
   async me(signal?: AbortSignal): Promise<User> {
@@ -16,8 +16,13 @@ export const userService = {
     await http.put('/users/me/password', request)
   },
 
-  async deleteMe(): Promise<void> {
-    await http.delete('/users/me')
+  /**
+   * Elimina la cuenta. Pide la prueba de identidad que corresponda: la contrasena,
+   * o el credential de "Continuar con Google" si la cuenta entra con Google. Es lo
+   * mismo que pide el cambio de contrasena, y aqui no hay vuelta atras.
+   */
+  async deleteMe(confirmation: DeleteAccountRequest): Promise<void> {
+    await http.delete('/users/me', { data: confirmation })
   },
 
   async uploadAvatar(image: Blob): Promise<User> {

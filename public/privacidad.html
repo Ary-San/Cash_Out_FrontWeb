@@ -22,7 +22,7 @@
 <body>
 <main>
   <h1>Política de privacidad</h1>
-  <p class="muted">Cash-Out · Última actualización: 8 de noviembre de 2026</p>
+  <p class="muted">Cash-Out · Última actualización: 27 de noviembre de 2026</p>
 
   <p>Cash-Out es un proyecto académico de educación financiera, disponible en la web y en el celular. Esta página explica qué datos usamos, para qué y cómo puedes borrarlos. Las inversiones de Cash-Out son simuladas con fichas, no con dinero real.</p>
 
@@ -46,6 +46,28 @@
   <h2>Atajo de iPhone</h2>
   <p>Si creas un token para el atajo de iPhone, el atajo nos envía el monto y el comercio de cada pago con Apple Pay. Puedes revocar el token cuando quieras.</p>
 
+  <h2>Inteligencia artificial</h2>
+  <p>Cash-Out usa los modelos Claude, de <strong>Anthropic</strong>, para dos cosas: entender las frases con las que registras un movimiento («almuerzo 15») y responder tus preguntas en el asistente de finanzas. Anthropic procesa esos textos como proveedor nuestro, para devolvernos la respuesta.</p>
+  <ul>
+    <li><strong>Al registrar una frase</strong> enviamos el texto que escribiste, la fecha de hoy y las reglas de categoría que hayas guardado.</li>
+    <li><strong>Al preguntarle al asistente</strong> enviamos tu pregunta y los datos que hacen falta para responderla: tus totales de ingresos y gastos, el gasto por categoría, la lista de movimientos del período que preguntas (monto, fecha, categoría y descripción), tus metas de ahorro, tu portafolio simulado, tus órdenes del simulador y tus activos favoritos. Los precios y las noticias del mercado no son datos tuyos.</li>
+    <li><strong>No enviamos</strong> tu nombre, tu correo, tu número de teléfono ni el texto de tus correos del banco.</li>
+    <li>Las conversaciones con el asistente no se guardan en nuestro servidor: viven en tu dispositivo mientras tengas el chat abierto.</li>
+  </ul>
+  <p>Puedes ver cómo trata los datos Anthropic en su <a href="https://www.anthropic.com/legal/privacy">política de privacidad</a>. Si no quieres usar el asistente, simplemente no lo abras; para registrar tus movimientos a mano no se usa ningún modelo.</p>
+
+  <h2>WhatsApp</h2>
+  <p>Vincular tu WhatsApp es opcional. Si lo haces:</p>
+  <ul>
+    <li>Los mensajes llegan a través de <strong>Twilio</strong>, que es quien opera el número de WhatsApp de Cash-Out. Twilio ve tu número y el contenido de esos mensajes, como cualquier proveedor de mensajería.</li>
+    <li>Guardamos tu número de teléfono para reconocerte, y lo mostramos tapado en Perfil. No guardamos tus mensajes: de cada uno solo queda el movimiento que anotamos (monto, categoría y descripción), igual que si lo escribieras en la app.</li>
+    <li>Lo que escribes pasa por el mismo camino que una frase en la app, incluida la parte de inteligencia artificial de la sección anterior.</li>
+    <li>Puedes desvincularlo cuando quieras desde Perfil › WhatsApp, y entonces borramos tu número.</li>
+  </ul>
+
+  <h2>Sesiones y seguridad de la cuenta</h2>
+  <p>Para que puedas ver dónde está abierta tu cuenta y cerrar lo que no reconozcas, guardamos de cada sesión el dispositivo y navegador, la dirección IP y un lugar aproximado (distrito o ciudad), que calcula Vercel a partir de la IP; no usamos el GPS. En Perfil › Sesiones activas ves la IP tapada a medias. Si entras desde un dispositivo o un lugar nuevo, te avisamos por correo. Estos datos se borran al cerrar la sesión o al eliminar tu cuenta.</p>
+
   <h2>Sensores del celular</h2>
   <ul>
     <li><strong>Cámara:</strong> solo para escanear códigos QR o elegir tu foto de perfil, cuando tú la abres.</li>
@@ -53,7 +75,7 @@
   </ul>
 
   <h2>Con quién compartimos datos</h2>
-  <p>No vendemos ni compartimos tus datos con anunciantes. Usamos servicios externos solo para que la app funcione: Amazon Web Services (servidores y base de datos), Vercel (la web), Google (inicio de sesión y Gmail) y proveedores de precios de mercado (Alpaca, Coinbase y el BCRP), a quienes no enviamos datos tuyos.</p>
+  <p>No vendemos ni compartimos tus datos con anunciantes. Usamos servicios externos solo para que la app funcione: Amazon Web Services (servidores y base de datos), Vercel (la web), Google (inicio de sesión y Gmail), Anthropic (los modelos Claude del asistente y del registro por frases), Twilio (los mensajes de WhatsApp) y proveedores de precios de mercado (Alpaca, Coinbase y el BCRP), a quienes no enviamos datos tuyos.</p>
 
   <h2>Borrar tus datos</h2>
   <p>Desde Perfil › Eliminar cuenta, en la web o en la app, borras tu cuenta y todos tus datos de forma definitiva, incluida la conexión con Gmail.</p>

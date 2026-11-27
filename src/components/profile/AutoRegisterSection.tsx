@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, KeyRound, RefreshCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTwoFactorPrompt } from '@/components/auth/TwoFactorPrompt'
 import { toApiError, userMessage } from '@/api/errors'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { formatDateTime } from '@/lib/format'
@@ -16,6 +17,7 @@ const INGEST_URL = `${window.location.origin}/api/v1/ingest`
  * Se muestra una sola vez al crearlo; cambiarlo invalida el anterior.
  */
 export function AutoRegisterSection() {
+  const { ask: askCode, dialog: codeDialog } = useTwoFactorPrompt()
   const [reload, setReload] = useState(0)
   const status = useApiQuery(['ingest-token', reload], (signal) => detectedService.tokenStatus(signal))
   const [fresh, setFresh] = useState<string | null>(null)
@@ -34,11 +36,15 @@ export function AutoRegisterSection() {
       setBusy(false)
     }
   }
-  const create = () =>
-    run(async () => {
-      setFresh((await detectedService.newToken()).token)
+  const create = async () => {
+    // El token del atajo sobrevive a cerrar las sesiones: con 2FA, pide el codigo.
+    const code = await askCode('crear el token del atajo')
+    if (code === null) return
+    await run(async () => {
+      setFresh((await detectedService.newToken(code)).token)
       setCopied(false)
     })
+  }
   const revoke = () =>
     run(async () => {
       await detectedService.revokeToken()
@@ -107,6 +113,7 @@ export function AutoRegisterSection() {
         </li>
         <li>Desactiva “Preguntar antes de ejecutar”. Desde ahí, cada pago con Apple Pay llega a Movimientos.</li>
       </ol>
+      {codeDialog}
     </SettingsSection>
   )
 }

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Mail, RefreshCw, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTwoFactorPrompt } from '@/components/auth/TwoFactorPrompt'
 import { toApiError, userMessage } from '@/api/errors'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { formatDateTime } from '@/lib/format'
@@ -29,11 +30,15 @@ function scanMessage({ read, added }: GmailScanResult): string {
  * Movimientos. Solo se leen los remitentes de los bancos; el correo no se guarda.
  */
 export function GmailSection() {
+  const { ask: askCode, dialog: codeDialog } = useTwoFactorPrompt()
   const [searchParams, setSearchParams] = useSearchParams()
   const [reload, setReload] = useState(0)
   const [busy, setBusy] = useState(false)
   const [confirmRescan, setConfirmRescan] = useState(false)
   const [scanning, setScanning] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  /** El ticket sirve una sola vez: sin esto, un segundo render lo gastaria de nuevo. */
+  const handled = useRef<string | null>(null)
   const status = useApiQuery(['gmail', reload], (signal) => detectedService.gmailStatus(signal))
   const data = status.data
   const expired = data?.status === 'EXPIRED'
@@ -41,6 +46,7 @@ export function GmailSection() {
   // Google vuelve a Perfil con ?gmail=...: si conecto, la pregunta por el mes queda abierta
   // mientras siga en la direccion; si fallo, se avisa una vez y se limpia.
   const result = searchParams.get('gmail')
+  const ticket = searchParams.get('ticket')
   const askMonth = result === 'conectado'
   const clearResult = useCallback(
     () =>
@@ -48,6 +54,7 @@ export function GmailSection() {
         (prev) => {
           const next = new URLSearchParams(prev)
           next.delete('gmail')
+          next.delete('ticket')
           return next
         },
         { replace: true },
@@ -55,15 +62,47 @@ export function GmailSection() {
     [setSearchParams],
   )
   useEffect(() => {
-    if (!result || result === 'conectado') return
+    if (!result || result === 'conectado' || result === 'confirmar') return
     if (FAILED[result]) toast.error(FAILED[result])
     clearResult()
   }, [result, clearResult])
 
+  // ?gmail=confirmar&ticket=...: el permiso todavia no esta guardado. El backend no
+  // lo guarda en la vuelta de Google porque ahi no hay sesion, asi que lo cierra
+  // esta llamada, que si la hace la cuenta que lo pidio.
+  useEffect(() => {
+    if (result !== 'confirmar' || !ticket || handled.current === ticket) return
+    handled.current = ticket
+    setConfirming(true)
+    detectedService
+      .confirmGmail(ticket)
+      .then(() => {
+        setReload((n) => n + 1)
+        // A partir de aqui es el flujo de siempre: queda abierta la pregunta por el mes.
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev)
+            next.delete('ticket')
+            next.set('gmail', 'conectado')
+            return next
+          },
+          { replace: true },
+        )
+      })
+      .catch((err: unknown) => {
+        toast.error(userMessage(toApiError(err)))
+        clearResult()
+      })
+      .finally(() => setConfirming(false))
+  }, [result, ticket, setSearchParams, clearResult])
+
   const connect = async () => {
+    // Con 2FA, conectar el correo tambien pide el codigo.
+    const code = await askCode('conectar Gmail')
+    if (code === null) return
     setBusy(true)
     try {
-      window.location.assign(await detectedService.gmailConnectUrl())
+      window.location.assign(await detectedService.gmailConnectUrl(code))
     } catch (err) {
       toast.error(userMessage(toApiError(err)))
       setBusy(false)
@@ -103,7 +142,9 @@ export function GmailSection() {
       footer={
         <>
           <span className={cn('text-xs', expired ? 'text-warning' : 'text-muted-foreground')}>
-            {!data
+            {confirming
+              ? 'Terminando de conectar tu Gmail…'
+              : !data
               ? ' '
               : !data.available
                 ? 'La conexión con Gmail no está disponible en este servidor por ahora.'
@@ -115,19 +156,19 @@ export function GmailSection() {
           </span>
           <span className="flex gap-2">
             {data?.connected && !expired && (
-              <Button variant="outline" size="sm" disabled={busy || scanning} onClick={() => setConfirmRescan(true)}>
+              <Button variant="outline" size="sm" disabled={busy || scanning || confirming} onClick={() => setConfirmRescan(true)}>
                 <RefreshCw aria-hidden="true" />
                 Volver a revisar el mes
               </Button>
             )}
             {data?.connected && (
-              <Button variant="outline" size="sm" disabled={busy || scanning} onClick={() => void disconnect()}>
+              <Button variant="outline" size="sm" disabled={busy || scanning || confirming} onClick={() => void disconnect()}>
                 <Unplug aria-hidden="true" />
                 Desconectar
               </Button>
             )}
             {(!data?.connected || expired) && (
-              <Button size="sm" disabled={busy || !data?.available} onClick={() => void connect()}>
+              <Button size="sm" disabled={busy || confirming || !data?.available} onClick={() => void connect()}>
                 <Mail aria-hidden="true" />
                 {expired ? 'Reconectar Gmail' : 'Conectar Gmail'}
               </Button>
@@ -165,6 +206,7 @@ export function GmailSection() {
         onConfirm={() => void scan(true)}
         pending={scanning}
       />
+      {codeDialog}
     </SettingsSection>
   )
 }

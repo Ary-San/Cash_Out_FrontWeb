@@ -13,6 +13,7 @@ import { loginSchema, type LoginValues } from '@/lib/validation'
 import { PasswordInput } from '@/components/forms/PasswordInput'
 import { CheckYourEmail } from '@/components/auth/CheckYourEmail'
 import { GoogleSignIn } from '@/components/auth/GoogleSignIn'
+import { TwoFactorStep } from '@/components/auth/TwoFactorStep'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -26,7 +27,7 @@ const END_REASON_MESSAGES: Record<SessionEndReason, string> = {
 }
 
 export default function LoginPage() {
-  const { login, endReason } = useAuth()
+  const { login, endReason, twoFactorChallenge } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
   const [unverified, setUnverified] = useState<string | null>(null)
 
@@ -60,6 +61,15 @@ export default function LoginPage() {
         setFormError(userMessage(error))
       }
     }
+  }
+
+  // La contrasena (o Google) ya paso: falta el codigo de la app autenticadora.
+  if (twoFactorChallenge) {
+    return (
+      <AuthGlassFrame>
+        <TwoFactorStep />
+      </AuthGlassFrame>
+    )
   }
 
   return (

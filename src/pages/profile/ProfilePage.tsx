@@ -7,6 +7,8 @@ import { WhatsAppSection } from '@/components/profile/WhatsAppSection'
 import { GoogleOnlySecurity } from '@/components/profile/GoogleOnlySecurity'
 import { PasswordForm } from '@/components/profile/PasswordForm'
 import { ProfileForm } from '@/components/profile/ProfileForm'
+import { SessionsSection } from '@/components/profile/SessionsSection'
+import { TwoFactorSection } from '@/components/profile/TwoFactorSection'
 
 export default function ProfilePage() {
   const { user } = useAuth()
@@ -17,7 +19,9 @@ export default function ProfilePage() {
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader title="Mi perfil" description="Tus datos y la seguridad de tu cuenta." />
       <ProfileForm key={user.id} user={user} />
-      {user.googleOnly ? <GoogleOnlySecurity email={user.email} /> : <PasswordForm email={user.email} />}
+      {user.googleOnly ? <GoogleOnlySecurity email={user.email} /> : <PasswordForm email={user.email} twoFactor={!!user.twoFactorEnabled} />}
+      <TwoFactorSection />
+      <SessionsSection />
       {user.roles.includes('USER') && (
         <>
           <GmailSection />
@@ -25,7 +29,7 @@ export default function ProfilePage() {
           <AutoRegisterSection />
         </>
       )}
-      <DeactivateAccount />
+      <DeactivateAccount googleOnly={user.googleOnly} twoFactor={!!user.twoFactorEnabled} />
     </div>
   )
 }

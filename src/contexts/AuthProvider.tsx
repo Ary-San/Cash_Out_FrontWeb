@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { toApiError } from '@/api/errors'
 import { tokenStore, type SessionEndReason } from '@/api/tokenStore'
 import { authService } from '@/services/authService'
-import type { LoginRequest, RegisterRequest, Role, User } from '@/types/auth'
+import { isTwoFactorChallenge, type AuthResponse, type LoginRequest, type RegisterRequest, type Role, type TwoFactorChallenge, type User } from '@/types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext'
 
 /** Traduce los eventos de tokenStore en usuario y estado de sesion para la UI. */
@@ -12,6 +13,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
   const [endReason, setEndReason] = useState<SessionEndReason | null>(null)
   const [attempt, setAttempt] = useState(0)
+  // El segundo paso pendiente: la contrasena (o Google) ya paso, falta el codigo.
+  const [challenge, setChallenge] = useState<string | null>(null)
 
   useEffect(() => {
     return tokenStore.subscribe((event) => {
@@ -42,25 +45,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [attempt])
 
-  const login = useCallback(async (request: LoginRequest, signal?: AbortSignal) => {
-    const auth = await authService.login(request, signal)
+  /** La sesion, o el desafio del segundo paso (y entonces null). */
+  const settle = useCallback((auth: AuthResponse | TwoFactorChallenge): User | null => {
+    if (isTwoFactorChallenge(auth)) {
+      setChallenge(auth.twoFactorChallenge)
+      return null
+    }
+    setChallenge(null)
     return auth.user
   }, [])
+
+  const login = useCallback(
+    async (request: LoginRequest, signal?: AbortSignal) => settle(await authService.login(request, signal)),
+    [settle],
+  )
 
   const register = useCallback(async (request: RegisterRequest, signal?: AbortSignal) => {
     const result = await authService.register(request, signal)
     return { user: result.user, verificationRequired: 'emailVerificationRequired' in result }
   }, [])
 
-  const verifyEmail = useCallback(async (token: string, signal?: AbortSignal) => {
-    const auth = await authService.verifyEmail(token, signal)
-    return auth.user
-  }, [])
+  const verifyEmail = useCallback(
+    async (token: string, signal?: AbortSignal) => settle(await authService.verifyEmail(token, signal)),
+    [settle],
+  )
 
-  const loginWithGoogle = useCallback(async (credential: string) => {
-    const auth = await authService.google(credential)
-    return auth.user
-  }, [])
+  const loginWithGoogle = useCallback(async (credential: string) => settle(await authService.google(credential)), [settle])
+
+  const completeTwoFactor = useCallback(
+    async (code: string) => {
+      if (!challenge) throw new Error('No hay un inicio de sesión pendiente.')
+      try {
+        const auth = await authService.verifyTwoFactor(challenge, code)
+        setChallenge(null)
+        return auth.user
+      } catch (err) {
+        // Vencido o sin intentos: hay que volver a poner la contrasena.
+        if (toApiError(err).serverMessage?.includes('venció')) setChallenge(null)
+        throw err
+      }
+    },
+    [challenge],
+  )
+
+  const cancelTwoFactor = useCallback(() => setChallenge(null), [])
 
   const logout = useCallback(() => authService.logout(), [])
 
@@ -80,12 +108,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       verifyEmail,
       loginWithGoogle,
+      twoFactorChallenge: challenge,
+      completeTwoFactor,
+      cancelTwoFactor,
       logout,
       updateUser: setUser,
       retryRestore,
       hasRole,
     }),
-    [status, user, endReason, login, register, verifyEmail, loginWithGoogle, logout, retryRestore, hasRole],
+    [status, user, endReason, login, register, verifyEmail, loginWithGoogle, challenge, completeTwoFactor, cancelTwoFactor, logout, retryRestore, hasRole],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

@@ -22,7 +22,7 @@ export default function VerifyEmailPage() {
     if (!token || started.current) return
     started.current = true
     verifyEmail(token)
-      .then((user) => navigate(homePathFor(user), { replace: true }))
+      .then((user) => navigate(user ? homePathFor(user) : '/login', { replace: true }))
       .catch((err: unknown) => setError(userMessage(toApiError(err))))
   }, [token, verifyEmail, navigate])
 

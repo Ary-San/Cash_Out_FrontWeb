@@ -25,8 +25,9 @@ export const detectedService = {
   },
 
   /** Crea el token o lo cambia: el anterior deja de funcionar. */
-  async newToken(): Promise<NewIngestToken> {
-    const { data } = await http.post<NewIngestToken>('/ingest-token')
+  /** Con verificacion en dos pasos, el backend pide tambien su codigo. */
+  async newToken(twoFactorCode?: string): Promise<NewIngestToken> {
+    const { data } = await http.post<NewIngestToken>('/ingest-token', twoFactorCode ? { twoFactorCode } : undefined)
     return data
   },
 
@@ -40,9 +41,22 @@ export const detectedService = {
   },
 
   /** La direccion de Google para dar el permiso de solo lectura; al volver, el backend redirige a Perfil. */
-  async gmailConnectUrl(): Promise<string> {
-    const { data } = await http.post<{ url: string }>('/gmail/connect')
+  async gmailConnectUrl(twoFactorCode?: string): Promise<string> {
+    const { data } = await http.post<{ url: string }>('/gmail/connect', twoFactorCode ? { twoFactorCode } : undefined)
     return data.url
+  },
+
+  /**
+   * Cierra la conexion con el ticket que trajo la vuelta de Google.
+   *
+   * La vuelta de Google llega al backend sin sesion, asi que no guarda el permiso:
+   * solo quien esta dentro de la cuenta que lo pidio puede confirmarlo. Sin este
+   * paso, esa direccion se podria compartir para quedarse con el Gmail de otra
+   * persona.
+   */
+  async confirmGmail(ticket: string): Promise<GmailStatus> {
+    const { data } = await http.post<GmailStatus>('/gmail/confirm', { ticket })
+    return data
   },
 
   /** Lee los correos del banco del mes; again=true devuelve tambien lo descartado del mes. */

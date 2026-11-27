@@ -43,7 +43,9 @@ export function GoogleSignIn({ onError }: GoogleSignInProps) {
             setPending(true)
             try {
               // GuestOnly redirige al abrirse la sesion.
-              await handlers.current.loginWithGoogle(credential)
+              const user = await handlers.current.loginWithGoogle(credential)
+              // Con verificacion en dos pasos queda el codigo pendiente: la pagina lo pide.
+              if (!user) setPending(false)
             } catch (err) {
               handlers.current.onError(googleErrorMessage(toApiError(err)))
               setPending(false)
