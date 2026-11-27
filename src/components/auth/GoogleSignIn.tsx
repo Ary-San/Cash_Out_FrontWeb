@@ -73,7 +73,9 @@ export function GoogleSignIn({ onError }: GoogleSignInProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="relative flex min-h-11 items-center justify-center">
-        <div ref={slot} className="flex w-full justify-center" aria-busy={pending} />
+        {/* El boton es un iframe de Google con documento claro. Si hereda el color-scheme oscuro de la pagina,
+            el navegador le pinta un fondo blanco opaco alrededor; con el mismo esquema que su contenido queda transparente. */}
+        <div ref={slot} className="flex w-full justify-center" style={{ colorScheme: 'light' }} aria-busy={pending} />
         {pending && (
           <div className="absolute inset-0 grid place-items-center rounded-full bg-background/70 text-sm">
             <span className="inline-flex items-center gap-2">
