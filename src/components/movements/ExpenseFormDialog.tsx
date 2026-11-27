@@ -7,7 +7,7 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { CATEGORY_META } from '@/lib/categories'
 import { todayIso } from '@/lib/dates'
 import { applyServerFieldErrors } from '@/lib/formErrors'
-import { formatSoles } from '@/lib/format'
+import { formatSoles, tokensEarnedNote } from '@/lib/format'
 import { amountToField, toCents } from '@/lib/amount'
 import { expenseFormSchema, type ExpenseFormOutput, type ExpenseFormValues } from '@/lib/movementValidation'
 import { expenseService } from '@/services/expenseService'
@@ -73,7 +73,7 @@ function ExpenseForm({ expense, onSaved }: { expense?: Expense; onSaved: (expens
     }
     try {
       const saved = expense ? await expenseService.update(expense.id, values) : await expenseService.create(values)
-      toast.success(expense ? 'Gasto actualizado' : 'Gasto registrado')
+      toast.success(expense ? 'Gasto actualizado' : `Gasto registrado${tokensEarnedNote(saved.tokensEarned)}`)
       onSaved(saved)
     } catch (err) {
       const error = toApiError(err)

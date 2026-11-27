@@ -15,7 +15,7 @@ const room = vi.mocked(useLiveRoom)
 const allocate = vi.mocked(portfolioGameService.allocate)
 const apply = vi.fn()
 
-const me: PortfolioGamePlayer = { id: 1, rank: 1, name: 'Valeria', ready: false, weights: {}, result: null, me: true }
+const me: PortfolioGamePlayer = { id: 1, rank: 1, name: 'Valeria', ready: false, weights: {}, result: null, me: true, prize: 0 }
 const sector = (key: string, name: string, kind: string) => ({ key, name, kind, symbol: key.toUpperCase(), description: '' })
 const lobby: PortfolioGameView = {
   code: 'KX7Q2M',

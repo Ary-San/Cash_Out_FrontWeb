@@ -5,7 +5,7 @@ import { toApiError, userMessage } from '@/api/errors'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { confirmRequest, formFromDraft, type DraftForm } from '@/lib/assistant'
 import { draftFromDetected, SOURCE_LABEL } from '@/lib/detected'
-import { formatSoles } from '@/lib/format'
+import { formatSoles, tokensEarnedNote } from '@/lib/format'
 import { detectedService } from '@/services/detectedService'
 import type { DetectedMovement } from '@/types/detected'
 import { DraftCard } from './DraftCard'
@@ -39,7 +39,7 @@ export function DetectedInbox({ version, onSaved }: { version: number; onSaved: 
     update(d.id, { saving: true, error: null }, d)
     try {
       const result = await detectedService.confirm(d.id, confirmRequest(draftFromDetected(d), card.form))
-      const what = `${result.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso'} guardado: ${formatSoles(Number(card.form.amount.replace(',', '.')))}`
+      const what = `${result.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso'} guardado: ${formatSoles(Number(card.form.amount.replace(',', '.')))}${tokensEarnedNote(result.tokensEarned)}`
       toast.success(result.learned ? `${what}. La próxima vez lo sugerimos así.` : what)
       setReload((n) => n + 1)
       onSaved()

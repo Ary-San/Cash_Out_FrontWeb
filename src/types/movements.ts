@@ -20,6 +20,8 @@ export interface Expense {
   description: string | null
   createdAt: string
   /** 'USD' si se pago en dolares: amount sigue en soles y esto es lo pagado. */
+  /** Fichas que gano al anotarlo; solo viene al crear. */
+  tokensEarned?: number | null
   originalCurrency?: 'USD' | null
   originalAmount?: number | null
   exchangeRate?: number | null
@@ -42,6 +44,8 @@ export interface Income {
   date: string
   description: string | null
   createdAt: string
+  /** Fichas que gano al anotarlo; solo viene al crear. */
+  tokensEarned?: number | null
 }
 
 /** IncomeRequest */

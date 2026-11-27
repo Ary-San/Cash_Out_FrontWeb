@@ -1,3 +1,4 @@
+import { tokensEarnedNote } from '@/lib/format'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -53,7 +54,7 @@ function IncomeForm({ income, onSaved }: { income?: Income; onSaved: (income: In
     setFormError(null)
     try {
       const saved = income ? await incomeService.update(income.id, values) : await incomeService.create(values)
-      toast.success(income ? 'Ingreso actualizado' : 'Ingreso registrado')
+      toast.success(income ? 'Ingreso actualizado' : `Ingreso registrado${tokensEarnedNote(saved.tokensEarned)}`)
       onSaved(saved)
     } catch (err) {
       const error = toApiError(err)

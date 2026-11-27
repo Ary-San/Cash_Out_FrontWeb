@@ -1,3 +1,4 @@
+import { RoomPrize } from '@/components/minigames/RoomPrize'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -95,7 +96,7 @@ function Join({ onJoin, busy }: { onJoin: () => void; busy: boolean }) {
           {busy && <Loader2 className="animate-spin" aria-hidden="true" />}
           Entrar a la sala
         </Button>
-        <p className="text-xs text-muted-foreground">Es gratis: se juegan puntos de la sala, no fichas.</p>
+        <p className="text-xs text-muted-foreground">Es gratis. Al terminar, el podio gana 30, 20 y 10 fichas si juegan 2 o más.</p>
       </CardContent>
     </Card>
   )
@@ -312,7 +313,8 @@ function Final({ view, solo }: { view: PortfolioGameView; solo: boolean }) {
             </CardDescription>
           )}
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="space-y-4 overflow-x-auto">
+          {me && <RoomPrize prize={me.prize} players={view.ranking.length} />}
           <PortfolioBoard ranking={view.ranking} sectors={view.sectors} benchmark={view.benchmark} />
         </CardContent>
       </Card>

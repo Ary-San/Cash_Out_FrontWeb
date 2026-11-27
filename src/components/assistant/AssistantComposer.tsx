@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { toApiError, userMessage } from '@/api/errors'
 import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { confirmRequest, formFromDraft, formProblem, type DraftForm } from '@/lib/assistant'
-import { formatSoles } from '@/lib/format'
+import { formatSoles, tokensEarnedNote } from '@/lib/format'
 import { assistantService } from '@/services/assistantService'
 import type { Draft } from '@/types/assistant'
 import { DraftCard } from '@/components/assistant/DraftCard'
@@ -55,7 +55,7 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
     try {
       const result = await assistantService.confirm(confirmRequest(card.draft, card.form))
       remove(card.key)
-      const what = `${result.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso'} guardado: ${formatSoles(Number(card.form.amount.replace(',', '.')))}`
+      const what = `${result.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso'} guardado: ${formatSoles(Number(card.form.amount.replace(',', '.')))}${tokensEarnedNote(result.tokensEarned)}`
       toast.success(result.learned ? `${what}. La próxima vez lo sugerimos así.` : what)
       return true
     } catch (err) {

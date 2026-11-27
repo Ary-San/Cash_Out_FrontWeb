@@ -32,6 +32,11 @@ export function formatTokens(amount: number | null | undefined): string {
   return `${tokens.format(amount ?? 0)} fichas`
 }
 
+/** " · +15 fichas" para sumar al aviso de un movimiento guardado; vacio si no gano nada. */
+export function tokensEarnedNote(amount: number | null | undefined): string {
+  return amount && amount > 0 ? ` · +${formatTokens(amount)}` : ''
+}
+
 /**
  * El backend manda LocalDateTime sin zona, en la hora del servidor (UTC). Sin
  * marcarla como UTC el navegador la leeria como hora local, 5 horas corrida.

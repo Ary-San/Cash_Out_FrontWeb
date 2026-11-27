@@ -10,6 +10,7 @@ function player(id: number, name: string, value: number): PortfolioGamePlayer {
     weights: {},
     result: { value, returnPercent: 0, lastPercent: 0, risk: 1, score: 1 },
     me: false,
+    prize: 0,
   }
 }
 

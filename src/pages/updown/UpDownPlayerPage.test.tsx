@@ -16,7 +16,7 @@ const vote = vi.mocked(updownService.vote)
 const apply = vi.fn()
 
 const me: UpDownPlayer = {
-  id: 1, rank: 1, name: 'Valeria', points: 1000, hits: 0, voted: false, choice: null, bet: 0, delta: 0, me: true,
+  id: 1, rank: 1, name: 'Valeria', points: 1000, hits: 0, voted: false, choice: null, bet: 0, delta: 0, me: true, prize: 0,
 }
 const voting: UpDownView = {
   code: 'KX7Q2M',
@@ -125,5 +125,16 @@ describe('UpDownPlayerPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Siguiente pregunta' }))
     expect(updownService.next).toHaveBeenCalledWith('KX7Q2M')
+  })
+
+  it('al terminar muestra las fichas del podio, y quien jugo solo sabe por que no gano', () => {
+    const winner = { ...me, points: 1400, hits: 6, prize: 30 }
+    renderPage({ ...voting, phase: 'FINISHED', question: null, ranking: [winner, { ...me, id: 2, rank: 2, name: 'Ana', me: false, prize: 20 }], me: winner })
+    expect(screen.getByText('+30.00 fichas')).toBeInTheDocument()
+  })
+
+  it('jugando solo no hay podio que pagar', () => {
+    renderPage({ ...voting, phase: 'FINISHED', question: null, ranking: [me], me })
+    expect(screen.getByText('Jugaste solo: el podio gana fichas desde 2 jugadores')).toBeInTheDocument()
   })
 })

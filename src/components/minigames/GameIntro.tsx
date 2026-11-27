@@ -42,7 +42,7 @@ export function GameIntro({ game, pack, wallet, onStart }: GameIntroProps) {
           <Alert>
             <CircleAlert aria-hidden="true" />
             <AlertTitle>Te faltan {formatTokens(missing)} para jugar</AlertTitle>
-            <AlertDescription>Ganas fichas cumpliendo tus metas de ahorro o con los juegos gratis.</AlertDescription>
+            <AlertDescription>Ganas fichas anotando tus movimientos, cumpliendo metas, en el podio de las salas o con los juegos gratis.</AlertDescription>
           </Alert>
         )}
       </CardContent>

@@ -16,6 +16,10 @@ export type TokenReason =
   | 'RACE_ENTRY'
   | 'RACE_PRIZE'
   | 'RACE_REFUND'
+  | 'WELCOME'
+  | 'MOVEMENT'
+  | 'DAILY_BONUS'
+  | 'ROOM_PRIZE'
 
 /** TokenTransactionResponse: un movimiento de fichas. `amount` es negativo cuando salen. */
 export interface TokenTransaction {

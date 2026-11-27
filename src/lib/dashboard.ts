@@ -116,5 +116,13 @@ export function tokenMoveLabel(move: Pick<TokenTransaction, 'reason' | 'amount'>
       return 'Meta cumplida'
     case 'ADJUSTMENT':
       return 'Ajuste de saldo'
+    case 'WELCOME':
+      return 'Fichas de bienvenida'
+    case 'MOVEMENT':
+      return 'Movimiento anotado'
+    case 'DAILY_BONUS':
+      return 'Bono del día'
+    case 'ROOM_PRIZE':
+      return 'Podio de una sala'
   }
 }

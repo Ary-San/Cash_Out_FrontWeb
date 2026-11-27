@@ -4,7 +4,7 @@ import { Loader2, Newspaper, SearchX } from 'lucide-react'
 import { toApiError, userMessage } from '@/api/errors'
 import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useLiveRoom } from '@/hooks/useLiveRoom'
-import { formatChange } from '@/lib/format'
+import { formatChange, formatTokens } from '@/lib/format'
 import { choiceMeta, updownJoinUrl } from '@/lib/updown'
 import { updownService } from '@/services/updownService'
 import type { UpDownView } from '@/types/updown'
@@ -263,6 +263,7 @@ function Finished({ view }: { view: UpDownView }) {
               <span className="font-mono text-sm text-muted-foreground">
                 {points.format(player.points)} pts · {player.hits} {player.hits === 1 ? 'acierto' : 'aciertos'}
               </span>
+              {player.prize > 0 && <span className="text-sm font-medium text-gain">+{formatTokens(player.prize)}</span>}
               <div
                 className={cn('grid w-full place-items-center rounded-t-2xl rounded-b-md bg-accent', heights[player.rank])}
               >

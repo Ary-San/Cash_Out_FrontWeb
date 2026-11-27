@@ -147,8 +147,9 @@ export default function MinigamesPage() {
       />
 
       <p className="rounded-2xl border border-dashed px-5 py-4 text-[13px] leading-relaxed text-muted-foreground">
-        <strong className="font-medium text-foreground">¿De dónde salen las fichas?</strong> Las ganas cumpliendo tus metas de ahorro y
-        jugando. Sirven solo dentro de Cash-Out: puedes invertirlas en el simulador de mercado, pero nunca son dinero real.
+        <strong className="font-medium text-foreground">¿De dónde salen las fichas?</strong> Empiezas con 100 de bienvenida y
+        ganas más anotando tus movimientos (5 cada uno, hasta 10 al día, más 10 de bono diario), cumpliendo metas y jugando: el
+        podio de ¿Sube o baja? y Arma tu portafolio gana 30, 20 y 10. Sirven solo dentro de Cash-Out: puedes invertirlas en el simulador de mercado, pero nunca son dinero real.
       </p>
     </>
   )

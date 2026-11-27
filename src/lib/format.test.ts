@@ -1,4 +1,4 @@
-import { firstName, formatSoles, formatTokens, initials, parseServerDateTime } from './format'
+import { firstName, formatSoles, formatTokens, initials, parseServerDateTime, tokensEarnedNote } from './format'
 
 describe('parseServerDateTime', () => {
   it('una fecha sin zona del backend se lee como UTC', () => {
@@ -32,5 +32,13 @@ describe('nombres', () => {
     expect(initials('Valeria Quispe Rojas')).toBe('VR')
     expect(initials('Valeria')).toBe('V')
     expect(initials('   ')).toBe('?')
+  })
+})
+
+describe('tokensEarnedNote', () => {
+  it('suma las fichas al aviso solo si gano alguna', () => {
+    expect(tokensEarnedNote(15)).toBe(' · +15.00 fichas')
+    expect(tokensEarnedNote(0)).toBe('')
+    expect(tokensEarnedNote(null)).toBe('')
   })
 })
