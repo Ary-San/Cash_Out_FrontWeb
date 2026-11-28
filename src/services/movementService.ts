@@ -1,4 +1,5 @@
 import { http } from '@/api/client'
+import type { MonthReport } from '@/types/budgets'
 import { compactParams } from '@/api/params'
 import { monthRange } from '@/lib/monthOverview'
 import type { PageParams, PageResponse } from '@/types/api'
@@ -27,6 +28,23 @@ export const movementService = {
   },
 
   /** Totales por mes hasta el mes en curso. Sin `months`, desde el primer movimiento. */
+  /** El resumen del mes para el reporte imprimible (PDF). */
+  async report(month: string, signal?: AbortSignal): Promise<MonthReport> {
+    const { data } = await http.get<MonthReport>('/movements/report', { params: { month }, signal })
+    return data
+  },
+
+  /** Descarga el CSV del mes (con el token: un enlace directo no lo llevaria). */
+  async downloadCsv(month: string): Promise<void> {
+    const { data } = await http.get<Blob>('/movements/export', { params: { month }, responseType: 'blob' })
+    const url = URL.createObjectURL(data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `cash-out-${month}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+  },
+
   async monthly(months: number | undefined, signal?: AbortSignal): Promise<MonthlyFlows> {
     const { data } = await http.get<MonthlyFlows>('/movements/monthly', { params: compactParams({ months }), signal })
     return data

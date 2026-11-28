@@ -198,6 +198,11 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                path: 'reporte-del-mes',
+                handle: { crumb: 'Reporte del mes', title: 'Reporte del mes' } satisfies RouteHandle,
+                lazy: page(() => import('@/pages/movements/MonthReportPage')),
+              },
+              {
                 path: 'movimientos',
                 handle: { crumb: 'Movimientos', title: 'Movimientos' } satisfies RouteHandle,
                 lazy: page(() => import('@/pages/movements/MovementsLayout')),

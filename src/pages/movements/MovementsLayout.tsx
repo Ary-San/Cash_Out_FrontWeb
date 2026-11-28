@@ -1,5 +1,9 @@
+import { Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { toApiError, userMessage } from '@/api/errors'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useCallback, useMemo, useState } from 'react'
-import { Outlet, useMatch, useSearchParams } from 'react-router'
+import { Link, Outlet, useMatch, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
@@ -97,6 +101,7 @@ function MovementsOverview() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ExportMenu month={month} />
           <Button variant="outline" onClick={() => changeParams((params) => params.set('nuevo', 'gasto'), true)}>
             <Plus aria-hidden="true" />
             Registrar gasto
@@ -136,3 +141,40 @@ function MovementsOverview() {
     </>
   )
 }
+
+/** Exportar el mes que se esta mirando: CSV para Excel, o la hoja imprimible para guardar como PDF. */
+function ExportMenu({ month }: { month: string }) {
+  const [busy, setBusy] = useState(false)
+  const csv = async () => {
+    setBusy(true)
+    try {
+      await movementService.downloadCsv(month)
+    } catch (err) {
+      toast.error(userMessage(toApiError(err)))
+    }
+    setBusy(false)
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={busy}>
+          {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+          Exportar
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => void csv()}>
+          <FileSpreadsheet aria-hidden="true" />
+          CSV para Excel
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to={`/reporte-del-mes?mes=${month}`}>
+            <FileText aria-hidden="true" />
+            PDF del mes
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+

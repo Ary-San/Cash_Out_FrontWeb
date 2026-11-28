@@ -8,6 +8,7 @@ import { activeNavPath, NAV_GROUPS, navItemsFor } from '@/routes/navigation'
 import { walletService } from '@/services/walletService'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Logo } from './Logo'
+import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 
@@ -147,6 +148,7 @@ export function Sidebar({ homePath, rail, onRailChange }: SidebarProps) {
             )}
           </div>
         )}
+        <NotificationBell />
         <ThemeToggle />
       </div>
     </aside>

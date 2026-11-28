@@ -8,6 +8,7 @@ import { NavigationProgress } from '@/components/navigation/NavigationProgress'
 import { Logo } from './Logo'
 import { BottomBar, MobileNav } from './MainNav'
 import { Sidebar } from './Sidebar'
+import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 
@@ -52,6 +53,7 @@ export function AppShell() {
             <MobileNav homePath={homePath} />
             <Logo to={homePath} />
             <div className="ml-auto flex items-center gap-1">
+              <NotificationBell />
               <ThemeToggle />
               <UserMenu />
             </div>
