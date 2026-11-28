@@ -10,7 +10,10 @@ export interface SectionTab {
   end?: boolean
 }
 
-/** Pestanas entre las paginas de una seccion; cada una es una ruta propia. */
+/**
+ * Pestanas entre las paginas de una seccion; cada una es una ruta propia. Cambiar
+ * de pestana no sube la pagina: uno sigue mirando la lista donde estaba.
+ */
 export function SectionTabs({ label, tabs }: { label: string; tabs: readonly SectionTab[] }) {
   return (
     <nav aria-label={label}>
@@ -20,6 +23,7 @@ export function SectionTabs({ label, tabs }: { label: string; tabs: readonly Sec
             <NavLink
               to={to}
               end={end}
+              preventScrollReset
               className={({ isActive }) =>
                 cn(
                   'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
