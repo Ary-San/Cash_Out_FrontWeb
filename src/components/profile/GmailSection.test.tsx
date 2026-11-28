@@ -51,7 +51,7 @@ describe('GmailSection', () => {
 
     await waitFor(() => expect(detectedService.scanGmailMonth).toHaveBeenCalledWith(false))
     await waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith('Revisamos 4 correos del BCP de este mes: 3 movimientos nuevos en tu bandeja de Movimientos.'),
+      expect(toast.success).toHaveBeenCalledWith('Revisamos 4 avisos del BCP de este mes: 3 movimientos nuevos registrados en Movimientos.'),
     )
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(screen.getByTestId('search')).toHaveTextContent('')
@@ -104,7 +104,7 @@ describe('GmailSection', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Revisar el mes' }))
 
     await waitFor(() => expect(detectedService.scanGmailMonth).toHaveBeenCalledWith(true))
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Revisamos 2 correos del BCP de este mes: no hay movimientos nuevos.'))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Revisamos 2 avisos del BCP de este mes: no hay movimientos nuevos.'))
   })
 
   it('sin Gmail conectado no ofrece revisar el mes', async () => {

@@ -8,10 +8,12 @@ import {
   LayoutDashboard,
   LayoutGrid,
   Newspaper,
+  Repeat,
   Sparkles,
   TrendingUp,
   Target,
   Users,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import type { Role, User } from '@/types/auth'
@@ -42,6 +44,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/movimientos', label: 'Movimientos', icon: ArrowLeftRight, roles: ['USER', 'GUEST'], group: 'finanzas' },
   { to: '/metas', label: 'Metas', icon: Target, roles: ['USER', 'GUEST'], group: 'finanzas' },
   { to: '/cuentas-compartidas', label: 'Cuentas compartidas', icon: HandCoins, roles: ['USER', 'GUEST'], group: 'finanzas' },
+  { to: '/suscripciones', label: 'Suscripciones', icon: Repeat, roles: ['USER', 'GUEST'], group: 'finanzas' },
   { to: '/proyeccion', label: 'Proyección', icon: Calculator, roles: ['USER', 'GUEST'], group: 'finanzas' },
   // Solo USER: preguntar es un POST, y GUEST es de solo lectura.
   { to: '/asistente', label: 'Asistente', icon: Sparkles, roles: ['USER'], group: 'finanzas' },
@@ -49,6 +52,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/portafolio/mercado', label: 'Mercado', icon: TrendingUp, roles: ['USER', 'GUEST'], group: 'simulador' },
   { to: '/portafolio/noticias', label: 'Noticias', icon: Newspaper, roles: ['USER', 'GUEST'], group: 'simulador' },
   { to: '/minijuegos', label: 'Minijuegos', icon: Gamepad2, roles: ['USER', 'GUEST'], group: 'aprende' },
+  { to: '/amigos', label: 'Amigos', icon: UsersRound, roles: ['USER', 'GUEST'], group: 'aprende' },
   { to: '/admin', label: 'Panel', icon: LayoutGrid, roles: ['ADMIN'], group: 'admin', end: true },
   { to: '/admin/usuarios', label: 'Usuarios', icon: Users, roles: ['ADMIN'], group: 'admin' },
   { to: '/admin/minijuegos', label: 'Minijuegos', icon: Gamepad2, roles: ['ADMIN'], group: 'admin' },

@@ -13,6 +13,7 @@ import { movementService } from '@/services/movementService'
 import { portfolioService } from '@/services/portfolioService'
 import { walletService } from '@/services/walletService'
 import { BudgetsCard } from '@/components/dashboard/BudgetsCard'
+import { RecapCard } from '@/components/dashboard/RecapCard'
 import { CategorySplitCard } from '@/components/dashboard/CategorySplitCard'
 import { DashboardAlerts } from '@/components/dashboard/DashboardAlerts'
 import { FirstStepsCard } from '@/components/dashboard/FirstStepsCard'
@@ -110,6 +111,7 @@ export default function DashboardPage() {
             <GoalsListCard query={goals} forecasts={forecasts} />
             <CategorySplitCard pace={pace} previousName={previousName} />
             <BudgetsCard />
+            <RecapCard />
           </>
         )}
         <RecentActivityCard movements={recent} />

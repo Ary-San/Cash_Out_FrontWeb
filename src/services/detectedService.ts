@@ -61,7 +61,8 @@ export const detectedService = {
 
   /** Lee los correos del banco del mes; again=true devuelve tambien lo descartado del mes. */
   async scanGmailMonth(again: boolean): Promise<GmailScanResult> {
-    const { data } = await http.post<GmailScanResult>('/gmail/scan', null, { params: { again } })
+    // Volver a revisar relee todo el mes, uno por uno: puede pasar de los 15 s de siempre.
+    const { data } = await http.post<GmailScanResult>('/gmail/scan', null, { params: { again }, timeout: 120_000 })
     return data
   },
 

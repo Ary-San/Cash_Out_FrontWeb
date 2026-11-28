@@ -25,6 +25,7 @@ export default function SplitBillsPage() {
   const [version, setVersion] = useState(0)
   const bills = useApiQuery(['split-bills', version], (signal) => splitService.list(signal))
   const balances = useApiQuery(['split-balances', version], (signal) => splitService.balances(signal))
+  const owed = useApiQuery(['split-owed', version], (signal) => splitService.owed(signal))
   const [creating, setCreating] = useState(false)
   const [deleting, setDeleting] = useState<SplitBill | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -59,17 +60,53 @@ export default function SplitBillsPage() {
         }
       />
 
+      {owed.data && owed.data.some((o) => !o.settled) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">En cuentas de tus amigos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul aria-label="En cuentas de tus amigos" className="divide-y">
+              {owed.data
+                .filter((o) => !o.settled)
+                .map((o) => (
+                  <li key={o.partId} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{o.title}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {o.kind === 'I_OWE' ? `Le debes ${formatSoles(o.amount)} a ${o.ownerName}` : `${o.ownerName} te debe ${formatSoles(o.amount)}`} · {formatDate(o.date)}
+                      </span>
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!o.canNudge || busy === `owed-${o.partId}`}
+                      onClick={() =>
+                        void act(`owed-${o.partId}`, () => splitService.nudge(o.partId), o.kind === 'I_OWE' ? `Le avisamos a ${o.ownerName}` : `Le recordamos a ${o.ownerName}`)
+                      }
+                    >
+                      {o.kind === 'I_OWE' ? (o.canNudge ? 'Ya le pagué' : 'Avisado hoy') : o.canNudge ? 'Recordarle' : 'Recordado hoy'}
+                    </Button>
+                  </li>
+                ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {bills.error && !bills.data ? (
         <ErrorState error={bills.error} onRetry={refresh} title="No pudimos cargar tus cuentas compartidas" />
       ) : !bills.data ? (
         <div className="h-48 animate-pulse rounded-2xl bg-muted" />
       ) : list.length === 0 ? (
+        owed.data?.length ? null : (
         <EmptyState
           icon={HandCoins}
           title="Todavía no divides ninguna cuenta"
           description={'Crea una aquí o abre un gasto y toca "Dividir". Te avisamos cuánto te debe cada uno y te dejamos el recordatorio listo para WhatsApp.'}
           action={<Button onClick={() => setCreating(true)}>Dividir una cuenta</Button>}
         />
+        )
       ) : (
         <>
           {balances.data && balances.data.length > 0 && <BalancesCard balances={balances.data} />}

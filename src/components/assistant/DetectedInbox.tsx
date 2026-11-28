@@ -61,9 +61,9 @@ export function DetectedInbox({ version, onSaved }: { version: number; onSaved: 
     <section aria-labelledby="detectados-titulo" className="rounded-2xl border border-info/40 bg-info/5 p-5">
       <h2 id="detectados-titulo" className="flex items-center gap-2 font-semibold">
         <Inbox className="size-4 text-info" aria-hidden="true" />
-        {items.length === 1 ? '1 pago detectado' : `${items.length} pagos detectados`}
+        {items.length === 1 ? '1 pago por revisar' : `${items.length} pagos por revisar`}
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Llegaron solos. Revísalos y guárdalos, o descártalos si no son tuyos.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Los demás pagos que llegan solos ya están registrados. Estos no: parecen algo que ya anotaste o no alcanza tu saldo. Guárdalos o descártalos.</p>
       <ul className="mt-4 space-y-3">
         {items.map((d) => {
           const card = stateOf(d)

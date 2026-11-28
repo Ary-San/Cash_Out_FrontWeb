@@ -22,12 +22,14 @@ describe('navegacion por rol', () => {
       '/movimientos',
       '/metas',
       '/cuentas-compartidas',
+      '/suscripciones',
       '/proyeccion',
       '/asistente',
       '/portafolio',
       '/portafolio/mercado',
       '/portafolio/noticias',
       '/minijuegos',
+      '/amigos',
     ])
     expect(homePathFor(user)).toBe('/resumen')
   })

@@ -6,7 +6,9 @@ import { CATEGORY_META } from '@/lib/categories'
 import { todayIso } from '@/lib/dates'
 import { formatSoles } from '@/lib/format'
 import { previewMyShare } from '@/lib/splits'
+import { friendService } from '@/services/friendService'
 import { splitService } from '@/services/splitService'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/types/movements'
 import type { SplitBill, SplitMode } from '@/types/splits'
 import { FormDialogContent } from '@/components/forms/FormDialog'
@@ -45,6 +47,8 @@ export function SplitBillDialog({ open, onOpenChange, ...props }: SplitBillDialo
 
 interface Person {
   key: number
+  /** Un amigo de la app: ve su parte en su app. */
+  friendUserId?: number
   name: string
   phone: string
   value: string
@@ -73,6 +77,8 @@ function SplitBillForm({ expense, names = [], onSaved }: Omit<SplitBillDialogPro
   )
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const friends = useApiQuery(['friends'], (signal) => friendService.list(signal))
+  const friendList = friends.data?.friends ?? []
 
   const totalNumber = toNumber(total)
   const myShare = previewMyShare(totalNumber, mode, paidByMe ? includeMe : true, people.map((p) => toNumber(p.value)))
@@ -94,6 +100,7 @@ function SplitBillForm({ expense, names = [], onSaved }: Omit<SplitBillDialogPro
         mode,
         includeMe: paidByMe ? includeMe : true,
         people: people.map((p) => ({
+          friendUserId: p.friendUserId,
           name: p.name.trim(),
           phone: p.phone.trim() || undefined,
           amount: mode === 'AMOUNT' ? toNumber(p.value) : undefined,
@@ -190,7 +197,28 @@ function SplitBillForm({ expense, names = [], onSaved }: Omit<SplitBillDialogPro
             <legend className="mb-1.5 text-sm font-medium">Con quiénes</legend>
             {people.map((person, index) => (
               <div key={person.key} className="grid grid-cols-[1fr_auto] items-start gap-2 sm:grid-cols-[1.3fr_1fr_7rem_auto]">
-                <Input aria-label={`Nombre de la persona ${index + 1}`} placeholder="Nombre" maxLength={60} value={person.name} onChange={(e) => change(person.key, { name: e.target.value })} />
+                {friendList.length > 0 ? (
+                  <Select
+                    value={person.friendUserId ? String(person.friendUserId) : 'otra'}
+                    onValueChange={(value) => {
+                      const friend = friendList.find((f) => String(f.userId) === value)
+                      change(person.key, friend ? { friendUserId: friend.userId, name: friend.name } : { friendUserId: undefined })
+                    }}
+                  >
+                    <SelectTrigger aria-label={`Quién es la persona ${index + 1}`} className="col-span-2 w-full sm:col-span-4">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="otra">Alguien de fuera de Cash-Out</SelectItem>
+                      {friendList.map((f) => (
+                        <SelectItem key={f.userId} value={String(f.userId)}>
+                          {f.name} (amigo en Cash-Out)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : null}
+                <Input aria-label={`Nombre de la persona ${index + 1}`} placeholder="Nombre" maxLength={60} value={person.name} readOnly={!!person.friendUserId} onChange={(e) => change(person.key, { name: e.target.value })} />
                 <Button
                   type="button"
                   variant="ghost"

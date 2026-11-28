@@ -5,6 +5,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { RootLayout } from '@/components/layout/RootLayout'
 import RouteErrorPage from '@/pages/RouteErrorPage'
+import { PROFILE_SECTIONS } from '@/pages/profile/sections'
 import { GuestOnly } from './GuestOnly'
 import type { RouteHandle } from './navigation'
 import { RequireAuth } from './RequireAuth'
@@ -92,6 +93,35 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                path: 'amigos',
+                handle: { crumb: 'Amigos', title: 'Amigos' } satisfies RouteHandle,
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/social/FriendsPage')) },
+                  {
+                    path: 'desafios',
+                    handle: { crumb: 'Desafíos', title: 'Desafíos' } satisfies RouteHandle,
+                    children: [
+                      { index: true, lazy: page(() => import('@/pages/social/ChallengesPage')) },
+                      {
+                        path: ':id',
+                        handle: { crumb: 'Desafío', title: 'Desafío' } satisfies RouteHandle,
+                        lazy: page(() => import('@/pages/social/ChallengePlayPage')),
+                      },
+                    ],
+                  },
+                  {
+                    path: 'retos',
+                    handle: { crumb: 'Retos de ahorro', title: 'Retos de ahorro' } satisfies RouteHandle,
+                    lazy: page(() => import('@/pages/social/SavingsChallengesPage')),
+                  },
+                  {
+                    path: ':id',
+                    handle: { crumb: 'Tarjeta', title: 'Tarjeta de un amigo' } satisfies RouteHandle,
+                    lazy: page(() => import('@/pages/social/FriendCardPage')),
+                  },
+                ],
+              },
+              {
                 path: 'proyeccion',
                 handle: { crumb: 'Proyección', title: 'Proyección' } satisfies RouteHandle,
                 lazy: page(() => import('@/pages/projections/ProjectionPage')),
@@ -104,7 +134,15 @@ export const routes: RouteObject[] = [
               {
                 path: 'perfil',
                 handle: { crumb: 'Mi perfil', title: 'Mi perfil' } satisfies RouteHandle,
-                lazy: page(() => import('@/pages/profile/ProfilePage')),
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/profile/ProfilePage')) },
+                  // Cada apartado en su pagina: /perfil/sesiones, /perfil/correos...
+                  ...PROFILE_SECTIONS.map((section) => ({
+                    path: section.slug,
+                    handle: { crumb: section.label, title: section.label } satisfies RouteHandle,
+                    lazy: page(() => import('@/pages/profile/ProfileSectionPage')),
+                  })),
+                ],
               },
               {
                 path: 'admin',
@@ -201,6 +239,16 @@ export const routes: RouteObject[] = [
                 path: 'cuentas-compartidas',
                 handle: { crumb: 'Cuentas compartidas', title: 'Cuentas compartidas' } satisfies RouteHandle,
                 lazy: page(() => import('@/pages/splits/SplitBillsPage')),
+              },
+              {
+                path: 'suscripciones',
+                handle: { crumb: 'Suscripciones', title: 'Suscripciones' } satisfies RouteHandle,
+                lazy: page(() => import('@/pages/subscriptions/SubscriptionsPage')),
+              },
+              {
+                path: 'tu-mes',
+                handle: { crumb: 'Tu mes', title: 'Tu mes en Cash-Out' } satisfies RouteHandle,
+                lazy: page(() => import('@/pages/recap/MonthRecapPage')),
               },
               {
                 path: 'reporte-del-mes',

@@ -3,9 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { ApiError } from '@/api/errors'
 import { AuthContext, type AuthContextValue } from '@/contexts/authContext'
+import { detectedService } from '@/services/detectedService'
 import { userService } from '@/services/userService'
+import { whatsappService } from '@/services/whatsappService'
 import type { User } from '@/types/auth'
 import ProfilePage from './ProfilePage'
+import ProfileSectionPage from './ProfileSectionPage'
+import { PROFILE_SECTIONS } from './sections'
 
 vi.mock('@/services/userService', () => ({
   userService: {
@@ -16,6 +20,21 @@ vi.mock('@/services/userService', () => ({
     removeAvatar: vi.fn(),
     getAvatar: vi.fn(async () => new Blob(['foto'], { type: 'image/jpeg' })),
   },
+}))
+vi.mock('@/services/detectedService', () => ({
+  detectedService: {
+    gmailStatus: vi.fn(),
+    tokenStatus: vi.fn(),
+    confirmGmail: vi.fn(),
+    gmailConnectUrl: vi.fn(),
+    scanGmailMonth: vi.fn(),
+    disconnectGmail: vi.fn(),
+    newToken: vi.fn(),
+    revokeToken: vi.fn(),
+  },
+}))
+vi.mock('@/services/whatsappService', () => ({
+  whatsappService: { status: vi.fn(), link: vi.fn(), unlink: vi.fn() },
 }))
 // jsdom no decodifica imagenes: el recorte se reemplaza por una imagen ya lista.
 vi.mock('@/lib/avatar', async (importOriginal) => ({
@@ -36,7 +55,7 @@ const valeria: User = {
   emailVerified: true,
 }
 
-function renderPage(user: User = valeria) {
+function renderPage(user: User = valeria, path = '/perfil') {
   const auth: AuthContextValue = {
     status: 'authenticated',
     user,
@@ -53,13 +72,24 @@ function renderPage(user: User = valeria) {
     retryRestore: vi.fn(),
     hasRole: (role) => user.roles.includes(role),
   }
-  const router = createMemoryRouter([{ path: '/perfil', element: <ProfilePage /> }], { initialEntries: ['/perfil'] })
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/perfil',
+        children: [
+          { index: true, element: <ProfilePage /> },
+          ...PROFILE_SECTIONS.map((section) => ({ path: section.slug, element: <ProfileSectionPage /> })),
+        ],
+      },
+    ],
+    { initialEntries: [path] },
+  )
   render(
     <AuthContext.Provider value={auth}>
       <RouterProvider router={router} />
     </AuthContext.Provider>,
   )
-  return auth
+  return { auth, router }
 }
 
 const NEW_PASSWORD = 'Otra-Clave-2026'
@@ -78,13 +108,29 @@ describe('ProfilePage', () => {
     vi.mocked(userService.deleteMe).mockReset()
     vi.mocked(userService.uploadAvatar).mockReset()
     vi.mocked(userService.removeAvatar).mockReset()
+    vi.mocked(detectedService.gmailStatus).mockResolvedValue({
+      available: true,
+      connected: true,
+      email: 'valeria@gmail.com',
+      status: 'ACTIVE',
+      lastCheckedAt: '2026-11-28T09:30:00',
+    })
+    vi.mocked(detectedService.tokenStatus).mockResolvedValue({ active: false, createdAt: null, lastUsedAt: null })
+    vi.mocked(whatsappService.status).mockResolvedValue({
+      linked: true,
+      phone: '+51 9•• ••• 777',
+      code: null,
+      codeExpiresAt: null,
+      number: '+14155238886',
+      joinText: null,
+    })
     URL.createObjectURL = vi.fn(() => 'blob:vista-previa')
     URL.revokeObjectURL = vi.fn()
   })
 
   it('guarda el nombre y actualiza la sesion; el correo no se edita', async () => {
     vi.mocked(userService.updateMe).mockResolvedValue({ ...valeria, name: 'Valeria Q.' })
-    const auth = renderPage()
+    const { auth } = renderPage(valeria, '/perfil/datos')
 
     expect(screen.getByLabelText('Correo')).toHaveAttribute('readonly')
     expect(screen.getByRole('button', { name: 'Guardar perfil' })).toBeDisabled()
@@ -105,7 +151,7 @@ describe('ProfilePage', () => {
   it('la foto nueva se ve antes de guardar y se sube recien al guardar', async () => {
     const withPhoto = { ...valeria, avatarUpdatedAt: '2026-10-19T08:50:00' }
     vi.mocked(userService.uploadAvatar).mockResolvedValue(withPhoto)
-    const auth = renderPage()
+    const { auth } = renderPage(valeria, '/perfil/datos')
 
     await userEvent.upload(screen.getByLabelText('Elegir foto de perfil'), new File(['foto'], 'yo.png', { type: 'image/png' }))
     expect(await screen.findByText('Cambiado')).toBeInTheDocument()
@@ -119,7 +165,7 @@ describe('ProfilePage', () => {
   })
 
   it('una foto de mas de 2 MB se rechaza sin subirla', async () => {
-    renderPage()
+    renderPage(valeria, '/perfil/datos')
 
     const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'grande.png', { type: 'image/png' })
     await userEvent.upload(screen.getByLabelText('Elegir foto de perfil'), big)
@@ -130,7 +176,7 @@ describe('ProfilePage', () => {
 
   it('quitar la foto guardada la borra al guardar; descartar deja todo como estaba', async () => {
     vi.mocked(userService.removeAvatar).mockResolvedValue(valeria)
-    renderPage({ ...valeria, avatarUpdatedAt: '2026-10-19T08:50:00' })
+    renderPage({ ...valeria, avatarUpdatedAt: '2026-10-19T08:50:00' }, '/perfil/datos')
 
     await userEvent.click(screen.getByRole('button', { name: 'Quitar' }))
     await userEvent.click(screen.getByRole('button', { name: 'Descartar' }))
@@ -143,7 +189,7 @@ describe('ProfilePage', () => {
   })
 
   it('una fecha de nacimiento guardada no se puede dejar vacia', async () => {
-    renderPage()
+    renderPage(valeria, '/perfil/datos')
 
     await userEvent.clear(screen.getByLabelText(/Fecha de nacimiento/))
     await userEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
@@ -154,7 +200,7 @@ describe('ProfilePage', () => {
 
   it('con la contrasena actual equivocada lo marca en el campo y no cierra la sesion', async () => {
     vi.mocked(userService.changePassword).mockRejectedValue(new ApiError({ kind: 'http', status: 401 }))
-    const auth = renderPage()
+    const { auth } = renderPage(valeria, '/perfil/contrasena')
 
     await fillPassword('NoEsEsta1!')
 
@@ -166,7 +212,7 @@ describe('ProfilePage', () => {
 
   it('tras cambiar la contrasena vuelve a entrar con la nueva, porque el backend cierra todas las sesiones', async () => {
     vi.mocked(userService.changePassword).mockResolvedValue()
-    const auth = renderPage()
+    const { auth } = renderPage(valeria, '/perfil/contrasena')
 
     await fillPassword('Actual-2026!')
 
@@ -179,7 +225,7 @@ describe('ProfilePage', () => {
   })
 
   it('la contrasena nueva tiene que coincidir y ser distinta de la actual', async () => {
-    renderPage()
+    renderPage(valeria, '/perfil/contrasena')
 
     await userEvent.type(screen.getByLabelText('Contraseña actual'), NEW_PASSWORD)
     await userEvent.type(screen.getByLabelText('Contraseña nueva'), NEW_PASSWORD)
@@ -193,7 +239,7 @@ describe('ProfilePage', () => {
 
   it('eliminar la cuenta pide escribir ELIMINAR y la contrasena, y despues cierra la sesion', async () => {
     vi.mocked(userService.deleteMe).mockResolvedValue()
-    const auth = renderPage()
+    const { auth } = renderPage(valeria, '/perfil/eliminar-cuenta')
 
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar mi cuenta' }))
     const dialog = await screen.findByRole('alertdialog', { name: '¿Eliminar tu cuenta?' })
@@ -212,7 +258,7 @@ describe('ProfilePage', () => {
   })
 
   it('una cuenta con Google confirma la baja con Google, no con una contrasena', async () => {
-    renderPage({ ...valeria, googleOnly: true, googleLinked: true })
+    renderPage({ ...valeria, googleOnly: true, googleLinked: true }, '/perfil/eliminar-cuenta')
 
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar mi cuenta' }))
     const dialog = await screen.findByRole('alertdialog', { name: '¿Eliminar tu cuenta?' })
@@ -223,10 +269,49 @@ describe('ProfilePage', () => {
   })
 
   it('una cuenta creada con Google no ofrece cambiar la contraseña', () => {
-    renderPage({ ...valeria, googleOnly: true, googleLinked: true })
+    renderPage({ ...valeria, googleOnly: true, googleLinked: true }, '/perfil/contrasena')
 
-    const security = screen.getByRole('region', { name: 'Seguridad' })
+    const security = screen.getByRole('region', { name: 'Contraseña' })
     expect(security).toHaveTextContent('Entras con la cuenta de Google valeria@checkout.test')
     expect(screen.queryByLabelText(/Contraseña actual/)).not.toBeInTheDocument()
+  })
+
+  it('muestra un boton por apartado, con su estado, y cada uno abre su pagina', async () => {
+    renderPage()
+
+    for (const group of ['Cuenta', 'Seguridad', 'Registro automático', 'Zona de riesgo']) {
+      expect(screen.getByRole('region', { name: group })).toBeInTheDocument()
+    }
+    expect(screen.getByRole('link', { name: /Sesiones activas/ })).toHaveAttribute('href', '/perfil/sesiones')
+    expect(screen.getByRole('link', { name: /Verificación en dos pasos/ })).toHaveTextContent('Inactiva')
+    expect(await screen.findByText('Conectado')).toBeInTheDocument()
+    expect(await screen.findByText('Anotas escribiendo desde +51 9•• ••• 777')).toBeInTheDocument()
+    expect(await screen.findByText('Sin configurar')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: /Datos personales/ }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Datos personales' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Valeria Quispe')
+    expect(screen.getByRole('link', { name: 'Volver a mi perfil' })).toHaveAttribute('href', '/perfil')
+  })
+
+  it('los enlaces viejos con ancla y la vuelta de Google llegan a su apartado', async () => {
+    const { router } = renderPage(valeria, '/perfil#perfil-baja')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/perfil/eliminar-cuenta'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Eliminar cuenta' })).toBeInTheDocument()
+
+    await router.navigate('/perfil?gmail=cancelado')
+    // El apartado de correos lee ?gmail=... y lo limpia de la direccion.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/perfil/correos'))
+  })
+
+  it('sin el rol de estudiante no hay registro automatico, ni entrando por la direccion', async () => {
+    const admin: User = { ...valeria, roles: ['ADMIN'] }
+    const { router } = renderPage(admin)
+    expect(screen.queryByRole('region', { name: 'Registro automático' })).not.toBeInTheDocument()
+    expect(detectedService.gmailStatus).not.toHaveBeenCalled()
+
+    await router.navigate('/perfil/correos')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/perfil'))
   })
 })

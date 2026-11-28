@@ -9,22 +9,23 @@ import { SplitBillDialog } from '@/components/splits/SplitBillDialog'
 import SplitBillsPage from './SplitBillsPage'
 
 vi.mock('@/services/splitService', () => ({
-  splitService: { list: vi.fn(), balances: vi.fn(), hint: vi.fn(), create: vi.fn(), setPaid: vi.fn(), setSettled: vi.fn(), remove: vi.fn() },
+  splitService: { list: vi.fn(), balances: vi.fn(), owed: vi.fn(() => Promise.resolve([])), hint: vi.fn(), create: vi.fn(), setPaid: vi.fn(), setSettled: vi.fn(), nudge: vi.fn(), remove: vi.fn() },
 }))
+vi.mock('@/services/friendService', () => ({ friendService: { list: vi.fn(() => Promise.resolve({ friends: [], incoming: [], outgoing: [] })) } }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const dinner: SplitBill = {
   id: 1, title: 'Cena del sábado', category: 'FOOD', categoryName: 'Comida', total: 90, myShare: 30, paidByMe: true,
   date: '2026-11-21', expenseId: 5, settled: false, pending: 60,
   parts: [
-    { id: 11, name: 'Luis', phone: '51987654321', share: 30, payer: false, status: 'PENDING', paidAt: null, reminderUrl: 'https://wa.me/51987654321?text=Hola' },
-    { id: 12, name: 'Pedro', phone: null, share: 30, payer: false, status: 'PAID', paidAt: '2026-11-22T10:00:00', reminderUrl: null },
+    { id: 11, name: 'Luis', phone: '51987654321', share: 30, payer: false, status: 'PENDING', paidAt: null, reminderUrl: 'https://wa.me/51987654321?text=Hola', friend: false },
+    { id: 12, name: 'Pedro', phone: null, share: 30, payer: false, status: 'PAID', paidAt: '2026-11-22T10:00:00', reminderUrl: null, friend: false },
   ],
 }
 const taxi: SplitBill = {
   id: 2, title: 'Taxi', category: 'TRANSPORT', categoryName: 'Transporte', total: 40, myShare: 20, paidByMe: false,
   date: '2026-11-20', expenseId: null, settled: false, pending: 20,
-  parts: [{ id: 21, name: 'Ana', phone: null, share: 20, payer: true, status: 'PENDING', paidAt: null, reminderUrl: null }],
+  parts: [{ id: 21, name: 'Ana', phone: null, share: 20, payer: true, status: 'PENDING', paidAt: null, reminderUrl: null, friend: false }],
 }
 
 describe('Cuentas compartidas: reglas', () => {

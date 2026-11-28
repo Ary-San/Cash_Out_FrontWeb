@@ -22,6 +22,8 @@ export const WARNING_TEXT: Record<DraftWarning, string> = {
   CREDIT_NOTE: 'Es una nota de crédito: entra como ingreso.',
   POSSIBLE_SAME_PAYMENT: 'Llegaron otros avisos con el mismo monto a la misma hora: revisa que no sea el mismo pago.',
   POSSIBLE_MANUAL_DUPLICATE: 'Ya registraste un movimiento con este monto hoy: puede ser el mismo.',
+  INSUFFICIENT_BALANCE: 'Tu saldo registrado no alcanza para este gasto: revisa tus ingresos antes de guardarlo.',
+  FROM_PHOTO: 'Leído de una foto: revisa el monto y la fecha antes de guardar.',
 }
 
 export const PAYMENT_LABEL: Record<NonNullable<Draft['paymentMethod']>, string> = {

@@ -30,14 +30,17 @@
   <ul>
     <li><strong>Tu cuenta:</strong> nombre, correo, fecha de nacimiento, foto de perfil si la subes, y tu contraseña cifrada (nunca la guardamos tal cual). Si entras con Google, recibimos tu nombre, correo y foto.</li>
     <li><strong>Lo que registras:</strong> ingresos, gastos, metas, ahorro, fichas, portafolio simulado y resultados de los minijuegos.</li>
-    <li><strong>Pagos detectados:</strong> si activas el registro automático, el monto, la moneda, la fecha y el comercio de cada pago, para que lo confirmes en Movimientos.</li>
+    <li><strong>Pagos detectados:</strong> si activas el registro automático, el monto, la moneda, la fecha y el comercio de cada pago, que se registra solo en Movimientos (puedes editarlo o eliminarlo).</li>
   </ul>
 
   <h2>Gmail: qué leemos y qué no</h2>
   <p>Conectar Gmail es opcional. Si lo haces, pedimos permiso de <strong>solo lectura</strong> y:</p>
   <ul>
-    <li>Buscamos únicamente los correos de aviso de consumo enviados por tu banco (por ejemplo, el BCP).</li>
-    <li>De cada aviso sacamos solo el monto, la moneda, la fecha y el comercio. <strong>No guardamos el texto de tus correos</strong> ni leemos los de otros remitentes.</li>
+    <li>Buscamos los correos de aviso de consumo de tus bancos y billeteras (BCP, Interbank, BBVA, Scotiabank, Yape).</li>
+    <li>Para saber qué compraste, buscamos el recibo que te mandó el comercio por <strong>ese mismo pago</strong> (mismo monto y misma fecha), por ejemplo el de un pedido de Rappi.</li>
+    <li>Solo si tú lo pides en Suscripciones, revisamos los recibos y avisos de tus servicios (Netflix, Spotify…) de los últimos 3, 6 o 12 meses.</li>
+    <li>De cada correo sacamos solo el monto, la moneda, la fecha, el comercio y lo que compraste. <strong>No guardamos el texto de tus correos</strong> ni leemos el resto de tu bandeja.</li>
+    <li>Para entender cada correo, el modelo Claude de Anthropic lee una versión recortada (sin guardarla). Según las condiciones comerciales de Anthropic, esos datos no se usan para entrenar sus modelos.</li>
     <li>No enviamos, borramos ni modificamos ningún correo.</li>
     <li>El permiso de Google se guarda cifrado. Puedes quitarlo cuando quieras desde Perfil › Correos del banco, o desde la configuración de tu cuenta de Google.</li>
   </ul>

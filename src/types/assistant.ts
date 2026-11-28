@@ -12,6 +12,8 @@ export type DraftWarning =
   | 'CREDIT_NOTE'
   | 'POSSIBLE_SAME_PAYMENT'
   | 'POSSIBLE_MANUAL_DUPLICATE'
+  | 'INSUFFICIENT_BALANCE'
+  | 'FROM_PHOTO'
 
 /** Draft: una tarjeta para confirmar. Nada esta guardado todavia. */
 export interface Draft {

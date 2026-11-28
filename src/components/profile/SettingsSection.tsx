@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { CircleAlert } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { StandaloneSection } from './standaloneSection'
 
 interface SettingsSectionProps {
   id: string
@@ -14,6 +16,18 @@ interface SettingsSectionProps {
 
 /** Un bloque de ajustes: encabezado, una tarjeta con filas y, si hace falta, un pie con las acciones. */
 export function SettingsSection({ id, title, description, children, footer, className }: SettingsSectionProps) {
+  const standalone = useContext(StandaloneSection)
+  if (standalone) {
+    return (
+      <section aria-labelledby={id} className={cn('space-y-6', className)}>
+        <PageHeader title={title} description={description} titleId={id} />
+        <div className="rounded-2xl border bg-muted/40 p-1.5">
+          <div className="divide-y rounded-xl border bg-card">{children}</div>
+          {footer && <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 pt-3 pb-2">{footer}</div>}
+        </div>
+      </section>
+    )
+  }
   return (
     <section aria-labelledby={id} className={cn('rounded-2xl border bg-muted/40 p-1.5', className)}>
       <header className="px-3.5 pt-2.5 pb-3">

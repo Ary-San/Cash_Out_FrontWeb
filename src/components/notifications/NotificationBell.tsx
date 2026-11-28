@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Bell, CheckCheck, Loader2, PiggyBank, ShieldAlert, Target, TrendingUp, type LucideIcon } from 'lucide-react'
+import { Bell, CheckCheck, Loader2, PiggyBank, ShieldAlert, Target, TrendingUp, UsersRound, type LucideIcon } from 'lucide-react'
 import { toApiError, userMessage } from '@/api/errors'
 import { usePolling } from '@/hooks/usePolling'
 import { lastActive } from '@/lib/sessions'
@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 const ICONS: Record<AppNotification['type'], LucideIcon> = {
   BUDGET: PiggyBank,
   SECURITY: ShieldAlert,
+  SOCIAL: UsersRound,
   GOAL: Target,
   ORDER: TrendingUp,
   GENERAL: Bell,

@@ -1,5 +1,5 @@
 import { http } from '@/api/client'
-import type { SplitBalance, SplitBill, SplitBillRequest, SplitHint } from '@/types/splits'
+import type { OwedBill, SplitBalance, SplitBill, SplitBillRequest, SplitHint } from '@/types/splits'
 
 /** Las cuentas compartidas con personas de fuera de la app. */
 export const splitService = {
@@ -34,6 +34,18 @@ export const splitService = {
   async setSettled(billId: number, settled: boolean): Promise<SplitBill> {
     const url = `/split-bills/${billId}/settle`
     const { data } = settled ? await http.post<SplitBill>(url) : await http.delete<SplitBill>(url)
+    return data
+  },
+
+  /** Las cuentas de mis amigos donde aparezco. */
+  async owed(signal?: AbortSignal): Promise<OwedBill[]> {
+    const { data } = await http.get<OwedBill[]>('/split-bills/owed', { signal })
+    return data
+  },
+
+  /** "Ya te pagué" o "recuerda que me debes", al dueño de la cuenta. */
+  async nudge(partId: number): Promise<OwedBill> {
+    const { data } = await http.post<OwedBill>(`/split-bills/owed/${partId}/nudge`)
     return data
   },
 

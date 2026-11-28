@@ -7,9 +7,7 @@ import { toApiError, userMessage } from '@/api/errors'
 import { useAuth } from '@/hooks/useAuth'
 import { avatarFileError, resizeAvatar } from '@/lib/avatar'
 import { yesterdayIso } from '@/lib/dates'
-import { formatServerDate } from '@/lib/format'
 import { applyServerFieldErrors } from '@/lib/formErrors'
-import { ROLE_LABEL } from '@/lib/users'
 import { profileSchema, type ProfileValues } from '@/lib/validation'
 import { userService } from '@/services/userService'
 import type { User } from '@/types/auth'
@@ -83,15 +81,14 @@ export function ProfileForm({ user }: { user: User }) {
     }
   }
 
-  const roles = user.roles.map((role) => ROLE_LABEL[role]).join(' · ')
   const hasPhoto = photo.kind === 'replace' || (photo.kind === 'keep' && Boolean(user.avatarUpdatedAt))
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <SettingsSection
         id="perfil-cuenta"
-        title="Cuenta"
-        description={`${roles} · miembro desde el ${formatServerDate(user.createdAt)}`}
+        title="Datos personales"
+        description="Tu nombre, tu foto y tu fecha de nacimiento."
         footer={
           <>
             <p className="text-sm text-muted-foreground" aria-live="polite">

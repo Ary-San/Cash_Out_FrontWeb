@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router'
+import { InviteFriendsButton } from '@/components/social/InviteFriendsButton'
 import { QRCodeSVG } from 'qrcode.react'
 import { toast } from 'sonner'
 import { Loader2, SearchX } from 'lucide-react'
@@ -86,6 +87,7 @@ export default function RaceHostPage() {
           </span>
           {connection === 'reconnecting' && <span className="text-muted-foreground">Reconectando…</span>}
         </div>
+        {view.phase === 'LOBBY' && <InviteFriendsButton game="RACE" code={view.code} />}
       </header>
 
       <main id="contenido" className="relative flex flex-1 flex-col p-6">

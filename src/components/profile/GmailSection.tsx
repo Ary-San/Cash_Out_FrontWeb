@@ -18,11 +18,12 @@ const FAILED: Record<string, string> = {
   error: 'No pudimos conectar Gmail. Inténtalo de nuevo.',
 }
 
-function scanMessage({ read, added }: GmailScanResult): string {
-  if (read === 0) return 'No encontramos correos de consumo del BCP este mes.'
-  const mails = `Revisamos ${read} ${read === 1 ? 'correo' : 'correos'} del BCP de este mes`
-  if (added === 0) return `${mails}: no hay movimientos nuevos.`
-  return `${mails}: ${added} ${added === 1 ? 'movimiento nuevo' : 'movimientos nuevos'} en tu bandeja de Movimientos.`
+function scanMessage({ read, added, background }: GmailScanResult): string {
+  const later = background ? ' Seguimos con los avisos de otros bancos y los recibos de lo que compraste: te avisamos en la campanita.' : ''
+  if (read === 0) return `No encontramos avisos del BCP nuevos este mes.${later}`
+  const mails = `Revisamos ${read} ${read === 1 ? 'aviso' : 'avisos'} del BCP de este mes`
+  if (added === 0) return `${mails}: no hay movimientos nuevos.${later}`
+  return `${mails}: ${added} ${added === 1 ? 'movimiento nuevo' : 'movimientos nuevos'} registrados en Movimientos.${later}`
 }
 
 /**
@@ -138,7 +139,7 @@ export function GmailSection() {
     <SettingsSection
       id="perfil-gmail"
       title="Correos del banco"
-      description="Conecta tu Gmail y cada consumo que te avise el BCP aparecerá en Movimientos para que lo confirmes."
+      description="Conecta tu Gmail y cada consumo que te avise tu banco se registra solo en Movimientos. Si algo no cuadra, lo editas o lo eliminas."
       footer={
         <>
           <span className={cn('text-xs', expired ? 'text-warning' : 'text-muted-foreground')}>
@@ -178,8 +179,8 @@ export function GmailSection() {
       }
     >
       <ul className="list-disc space-y-1.5 px-4 py-3.5 pl-9 text-sm text-muted-foreground">
-        <li>Solo leemos los correos de los bancos, nunca el resto de tu bandeja.</li>
-        <li>No guardamos el correo: solo el monto, el comercio y la hora del consumo.</li>
+        <li>Leemos los avisos de tus bancos y, para saber qué compraste, el recibo del comercio de ese mismo pago. Nunca el resto de tu bandeja.</li>
+        <li>No guardamos el correo: solo el monto, el comercio, lo que compraste y la hora.</li>
         <li>Puedes desconectarlo aquí o desde tu cuenta de Google cuando quieras.</li>
         <li>¿Tus avisos llegan a otro correo? Cámbialo a tu Gmail en la app de tu banco.</li>
       </ul>
@@ -200,7 +201,7 @@ export function GmailSection() {
         onOpenChange={setConfirmRescan}
         tone="default"
         title="¿Volver a revisar el mes?"
-        description="Leemos otra vez los correos del BCP desde el día 1. Lo que descartaste este mes vuelve a la bandeja de Movimientos; lo que ya confirmaste no se repite."
+        description="Leemos otra vez los correos del BCP desde el día 1. Lo que descartaste este mes vuelve para que lo revises; lo ya registrado no se repite."
         confirmLabel="Revisar el mes"
         pendingLabel="Leyendo tus correos…"
         onConfirm={() => void scan(true)}

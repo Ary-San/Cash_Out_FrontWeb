@@ -32,6 +32,8 @@ export interface DetectedMovement {
 export interface GmailScanResult {
   read: number
   added: number
+  /** Seguimos con otros avisos y con los recibos en segundo plano: se avisa en la campanita. */
+  background?: boolean
 }
 
 export interface GmailStatus {

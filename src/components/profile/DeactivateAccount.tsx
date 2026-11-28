@@ -60,7 +60,7 @@ export function DeactivateAccount({ googleOnly, twoFactor = false }: { googleOnl
   return (
     <SettingsSection
       id="perfil-baja"
-      title="Zona de riesgo"
+      title="Eliminar cuenta"
       description="Lo que hagas aquí no se puede deshacer."
       className="border-destructive/30"
     >

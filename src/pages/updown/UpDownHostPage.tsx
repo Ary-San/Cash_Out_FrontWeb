@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router'
+import { InviteFriendsButton } from '@/components/social/InviteFriendsButton'
 import { toast } from 'sonner'
 import { Loader2, Newspaper, SearchX } from 'lucide-react'
 import { toApiError, userMessage } from '@/api/errors'
@@ -67,6 +68,7 @@ export default function UpDownHostPage() {
           )}
           {connection === 'reconnecting' && <span className="text-muted-foreground">Reconectando…</span>}
         </div>
+        {view.phase === 'LOBBY' && <InviteFriendsButton game="UPDOWN" code={view.code} />}
       </header>
 
       <main id="contenido" className="flex flex-1 flex-col p-6">

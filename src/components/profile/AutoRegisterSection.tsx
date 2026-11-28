@@ -64,8 +64,8 @@ export function AutoRegisterSection() {
   return (
     <SettingsSection
       id="perfil-registro-automatico"
-      title="Registro automático"
-      description="Cuando pagas con Apple Pay, un atajo de iPhone avisa a Cash-Out y el pago aparece en Movimientos para que lo confirmes."
+      title="Atajo de iPhone"
+      description="Cuando pagas con Apple Pay, un atajo de iPhone avisa a Cash-Out y el pago se registra solo en Movimientos. Si algo no cuadra, lo editas o lo eliminas."
       footer={
         <>
           <span className="text-xs text-muted-foreground">

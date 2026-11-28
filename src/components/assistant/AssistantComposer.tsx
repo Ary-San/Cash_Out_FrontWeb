@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent } from 'react'
-import { Loader2, Sparkles } from 'lucide-react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+import { Camera, Loader2, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { toApiError, userMessage } from '@/api/errors'
 import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { confirmRequest, formFromDraft, formProblem, type DraftForm } from '@/lib/assistant'
 import { formatSoles, tokensEarnedNote } from '@/lib/format'
+import { shrinkPhoto } from '@/lib/photo'
 import { assistantService } from '@/services/assistantService'
 import { splitService } from '@/services/splitService'
 import type { Draft } from '@/types/assistant'
@@ -50,6 +51,23 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
       setCards(drafts.map((draft, i) => ({ key: nextKey + i, draft, form: formFromDraft(draft), saving: false, error: null, message })))
       setNextKey((n) => n + drafts.length)
       if (drafts.length > 0) setText('')
+    } catch (err) {
+      toast.error(userMessage(toApiError(err)))
+    }
+  })
+
+  // La foto de una boleta sin QR, un voucher o una captura de Yape: las mismas tarjetas.
+  const fileInput = useRef<HTMLInputElement>(null)
+  const readPhoto = useAsyncAction(async (file: File) => {
+    try {
+      const drafts = await assistantService.photo(await shrinkPhoto(file))
+      setEmpty(drafts.length === 0)
+      setCards((current) => [
+        ...current,
+        ...drafts.map((draft, i) => ({ key: nextKey + i, draft, form: formFromDraft(draft), saving: false, error: null, message: '' })),
+      ])
+      setNextKey((n) => n + drafts.length)
+      if (drafts.length === 0) toast.error('No encontramos un comprobante en la foto. Prueba con otra más nítida.')
     } catch (err) {
       toast.error(userMessage(toApiError(err)))
     }
@@ -139,7 +157,27 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
           {understand.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
           Entender
         </Button>
+        <Button type="button" variant="outline" disabled={readPhoto.isPending} onClick={() => fileInput.current?.click()}>
+          {readPhoto.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Camera aria-hidden="true" />}
+          {readPhoto.isPending ? 'Leyendo la foto…' : 'Subir foto'}
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Foto de una boleta, voucher o captura de Yape"
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) void readPhoto.run(file)
+          }}
+        />
       </form>
+      <p className="mt-2 text-xs text-muted-foreground">
+        ¿Boleta sin QR, voucher o captura de Yape? Sube la foto: la leemos, la revisas y no la guardamos.
+      </p>
 
       {empty && (
         <p role="status" className="mt-3 text-sm text-muted-foreground">

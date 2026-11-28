@@ -15,6 +15,8 @@ export interface SplitPart {
   paidAt: string | null
   /** El link de WhatsApp con el recordatorio listo; null sin telefono o si ya pago. */
   reminderUrl: string | null
+  /** Es un amigo de la app: la ve en su app y puede avisar que ya pago. */
+  friend: boolean
 }
 
 /** GET /split-bills: una cuenta compartida. */
@@ -47,6 +49,8 @@ export interface SplitBalance {
 }
 
 export interface SplitPersonRequest {
+  /** Un amigo de la app (el nombre puede ir vacio: se usa el suyo). */
+  friendUserId?: number
   name: string
   phone?: string
   amount?: number
@@ -65,6 +69,21 @@ export interface SplitBillRequest {
   people: SplitPersonRequest[]
   /** Dividir un gasto ya anotado: total, categoria y fecha salen de el. */
   expenseId?: number
+}
+
+/** GET /split-bills/owed: una cuenta de un amigo donde aparezco. */
+export interface OwedBill {
+  partId: number
+  billId: number
+  title: string
+  date: string
+  ownerName: string
+  amount: number
+  /** I_OWE: le debo mi parte; OWES_ME: pagué yo y me debe. */
+  kind: 'I_OWE' | 'OWES_ME'
+  settled: boolean
+  /** Puedo avisarle (una vez al dia). */
+  canNudge: boolean
 }
 
 /** GET /split-bills/hint: cuantos son (contandome) y los nombres, sacados de la frase. */

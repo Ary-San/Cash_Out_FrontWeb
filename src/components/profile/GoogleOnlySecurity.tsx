@@ -3,7 +3,7 @@ import { SettingsRow, SettingsSection } from '@/components/profile/SettingsSecti
 /** La seguridad de una cuenta creada con Google: no hay contrasena, se entra con Google. */
 export function GoogleOnlySecurity({ email }: { email: string }) {
   return (
-    <SettingsSection id="perfil-seguridad" title="Seguridad" description="Tu cuenta está vinculada a Google.">
+    <SettingsSection id="perfil-seguridad" title="Contraseña" description="Tu cuenta está vinculada a Google.">
       <SettingsRow
         label="Inicio de sesión"
         description={

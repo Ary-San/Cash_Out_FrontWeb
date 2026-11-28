@@ -70,7 +70,7 @@ export function PasswordForm({ email, twoFactor = false }: { email: string; twoF
     <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <SettingsSection
         id="perfil-seguridad"
-        title="Seguridad"
+        title="Contraseña"
         description="Al cambiar la contraseña se cierra tu sesión en los demás dispositivos."
         footer={
           <Button type="submit" disabled={isSubmitting} className="ml-auto max-sm:w-full">
