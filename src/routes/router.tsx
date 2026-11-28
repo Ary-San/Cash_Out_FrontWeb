@@ -198,6 +198,11 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                path: 'cuentas-compartidas',
+                handle: { crumb: 'Cuentas compartidas', title: 'Cuentas compartidas' } satisfies RouteHandle,
+                lazy: page(() => import('@/pages/splits/SplitBillsPage')),
+              },
+              {
                 path: 'reporte-del-mes',
                 handle: { crumb: 'Reporte del mes', title: 'Reporte del mes' } satisfies RouteHandle,
                 lazy: page(() => import('@/pages/movements/MonthReportPage')),

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { Pencil, SearchX, Trash2 } from 'lucide-react'
+import { HandCoins, Pencil, SearchX, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ApiError, toApiError, userMessage } from '@/api/errors'
 import { useApiQuery } from '@/hooks/useApiQuery'
@@ -18,6 +18,7 @@ import { ErrorState } from '@/components/feedback/ErrorState'
 import { PageLoader } from '@/components/feedback/PageLoader'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ExpenseFormDialog } from '@/components/movements/ExpenseFormDialog'
+import { SplitBillDialog } from '@/components/splits/SplitBillDialog'
 import { BackLink } from '@/components/navigation/BackLink'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -30,6 +31,7 @@ export default function ExpenseDetailPage() {
   const backLabel = backTo.startsWith('/movimientos/todos') ? 'Volver a movimientos' : 'Volver a gastos'
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [splitting, setSplitting] = useState(false)
 
   const query = useApiQuery(['expense', id], (signal) =>
     id ? expenseService.get(id, signal) : Promise.reject(new ApiError({ kind: 'http', status: 404 })),
@@ -75,6 +77,10 @@ export default function ExpenseDetailPage() {
         description={`Gasto del ${formatDate(expense.date)}`}
         actions={
           <>
+            <Button variant="outline" onClick={() => setSplitting(true)}>
+              <HandCoins aria-hidden="true" />
+              Dividir
+            </Button>
             <Button variant="outline" onClick={() => setEditing(true)}>
               <Pencil aria-hidden="true" />
               Editar
@@ -111,6 +117,15 @@ export default function ExpenseDetailPage() {
         onSaved={() => {
           setEditing(false)
           query.reload()
+        }}
+      />
+      <SplitBillDialog
+        open={splitting}
+        onOpenChange={setSplitting}
+        expense={{ id: expense.id, amount: expense.amount, description: expense.description ?? null, category: expense.category }}
+        onSaved={() => {
+          setSplitting(false)
+          navigate('/cuentas-compartidas')
         }}
       />
       <ConfirmDialog

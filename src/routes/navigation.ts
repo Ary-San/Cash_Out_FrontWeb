@@ -4,6 +4,7 @@ import {
   Calculator,
   ChartCandlestick,
   Gamepad2,
+  HandCoins,
   LayoutDashboard,
   LayoutGrid,
   Newspaper,
@@ -40,6 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/resumen', label: 'Resumen', icon: LayoutDashboard, roles: ['USER', 'GUEST'], group: 'finanzas' },
   { to: '/movimientos', label: 'Movimientos', icon: ArrowLeftRight, roles: ['USER', 'GUEST'], group: 'finanzas' },
   { to: '/metas', label: 'Metas', icon: Target, roles: ['USER', 'GUEST'], group: 'finanzas' },
+  { to: '/cuentas-compartidas', label: 'Cuentas compartidas', icon: HandCoins, roles: ['USER', 'GUEST'], group: 'finanzas' },
   { to: '/proyeccion', label: 'Proyección', icon: Calculator, roles: ['USER', 'GUEST'], group: 'finanzas' },
   // Solo USER: preguntar es un POST, y GUEST es de solo lectura.
   { to: '/asistente', label: 'Asistente', icon: Sparkles, roles: ['USER'], group: 'finanzas' },

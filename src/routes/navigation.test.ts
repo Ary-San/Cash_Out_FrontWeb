@@ -21,6 +21,7 @@ describe('navegacion por rol', () => {
       '/resumen',
       '/movimientos',
       '/metas',
+      '/cuentas-compartidas',
       '/proyeccion',
       '/asistente',
       '/portafolio',

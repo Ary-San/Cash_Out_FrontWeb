@@ -6,8 +6,10 @@ import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { confirmRequest, formFromDraft, formProblem, type DraftForm } from '@/lib/assistant'
 import { formatSoles, tokensEarnedNote } from '@/lib/format'
 import { assistantService } from '@/services/assistantService'
+import { splitService } from '@/services/splitService'
 import type { Draft } from '@/types/assistant'
 import { DraftCard } from '@/components/assistant/DraftCard'
+import { SplitBillDialog, type SplitFromExpense } from '@/components/splits/SplitBillDialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -17,6 +19,8 @@ interface Card {
   form: DraftForm
   saving: boolean
   error: string | null
+  /** La frase de la que salio: para sugerir con quienes dividir ("entre 4 con Ana y Luis"). */
+  message: string
 }
 
 const MAX_TEXT = 500
@@ -31,6 +35,7 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
   const [cards, setCards] = useState<Card[]>([])
   const [empty, setEmpty] = useState(false)
   const [nextKey, setNextKey] = useState(0)
+  const [splitting, setSplitting] = useState<{ expense: SplitFromExpense; names: string[] } | null>(null)
 
   const update = (key: number, change: Partial<Card>) =>
     setCards((current) => current.map((card) => (card.key === key ? { ...card, ...change } : card)))
@@ -42,7 +47,7 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
     try {
       const drafts = await assistantService.drafts(message)
       setEmpty(drafts.length === 0)
-      setCards(drafts.map((draft, i) => ({ key: nextKey + i, draft, form: formFromDraft(draft), saving: false, error: null })))
+      setCards(drafts.map((draft, i) => ({ key: nextKey + i, draft, form: formFromDraft(draft), saving: false, error: null, message })))
       setNextKey((n) => n + drafts.length)
       if (drafts.length > 0) setText('')
     } catch (err) {
@@ -56,7 +61,20 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
       const result = await assistantService.confirm(confirmRequest(card.draft, card.form))
       remove(card.key)
       const what = `${result.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso'} guardado: ${formatSoles(Number(card.form.amount.replace(',', '.')))}${tokensEarnedNote(result.tokensEarned)}`
-      toast.success(result.learned ? `${what}. La próxima vez lo sugerimos así.` : what)
+      const message = result.learned ? `${what}. La próxima vez lo sugerimos así.` : what
+      if (result.kind === 'EXPENSE' && card.draft.warnings.includes('NOT_SPLIT') && card.draft.currency === 'PEN') {
+        // "cena 120 entre 4": se guardo el total; se ofrece dividirlo con los nombres de la frase.
+        const expense: SplitFromExpense = {
+          id: result.id,
+          amount: Number(card.form.amount.replace(',', '.')),
+          description: card.form.description.trim() || null,
+          category: card.form.category ?? 'OTHER',
+        }
+        const names = await splitService.hint(card.message).then((hint) => hint.names).catch(() => [])
+        toast.success(message, { action: { label: 'Dividir', onClick: () => setSplitting({ expense, names }) }, duration: 10_000 })
+      } else {
+        toast.success(message)
+      }
       return true
     } catch (err) {
       update(card.key, { saving: false, error: userMessage(toApiError(err)) })
@@ -155,6 +173,13 @@ export function AssistantComposer({ onSaved }: { onSaved: () => void }) {
           )}
         </>
       )}
+      <SplitBillDialog
+        open={splitting !== null}
+        onOpenChange={(open) => !open && setSplitting(null)}
+        expense={splitting?.expense}
+        names={splitting?.names}
+        onSaved={() => setSplitting(null)}
+      />
     </section>
   )
 }
